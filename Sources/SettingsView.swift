@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Binding var theme: Theme
+    @Binding var appearance: Appearance
     @Binding var minimumBattery: Int
     @Binding var turnsOffWhenIdle: Bool
     @Binding var showsWindowAtStart: Bool
@@ -14,6 +16,14 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Section {
+                LabeledContent("Theme") {
+                    HStack(spacing: 8) { ForEach(Theme.allCases, id: \.self, content: swatch) }
+                }
+                Picker("Appearance", selection: $appearance) {
+                    ForEach(Appearance.allCases, id: \.self) { Text($0.name).tag($0) }
+                }
+            }
             Section {
                 Picker(selection: $minimumBattery) {
                     ForEach(Safety.batteryChoices, id: \.self) { Text("\($0)%").tag($0) }
@@ -59,5 +69,20 @@ struct SettingsView: View {
         .toggleStyle(.switch)
         .frame(width: 420)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func swatch(_ choice: Theme) -> some View {
+        Button { theme = choice } label: {
+            Circle()
+                .fill(LinearGradient(colors: choice.ready, startPoint: .top, endPoint: .bottom))
+                .frame(width: 20, height: 20)
+                .padding(3)
+                .overlay(Circle().strokeBorder(.primary, lineWidth: theme == choice ? 2 : 0))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help(choice.name)
+        .accessibilityLabel(choice.name)
+        .accessibilityAddTraits(theme == choice ? .isSelected : [])
     }
 }

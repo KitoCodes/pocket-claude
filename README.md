@@ -119,11 +119,11 @@ The welcome walks you through this. You can skip it, and open it again from Sett
 3. **The switch.** Flip it. Your Mac asks for your password, once.
 4. **Your phone.** If it says "I need your help", press **Help me set up**. Type `y` and press Enter. When Claude is ready, press Ctrl+C and close that window.
 
-Then wait for the green smile.
+Then wait for the smile.
 
 ## Every day
 
-1. Flip the switch and wait for the green smile.
+1. Flip the switch and wait for the smile.
 2. Close the lid. The Mac needs internet, so turn on your phone's hotspot when you leave Wi-Fi.
 3. On your phone, open the Claude app, then **Code**, and pick **Pocket Claude**.
 
@@ -134,8 +134,10 @@ To turn it off from your phone, ask Claude to run `open pocketclaude://off`. You
 Press the gear in the panel, or Command and comma.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/settings-dark.png"><img src="docs/settings-light.png" width="380" alt="Settings: battery limit, turning off after an hour without work, folder, open at login, and show the window"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/settings-dark.png"><img src="docs/settings-light.png" width="380" alt="Settings: theme, light or dark, battery limit, turning off after an hour without work, folder, open at login, and show the window"></picture>
 </p>
+
+**Theme** changes the laptop's colour: Mint, Lime, Lavender or Rose. Blue always means it's getting ready and orange always means it needs help, whichever theme you pick. **Appearance** is light, dark, or the same as your Mac.
 
 ## Good to know
 

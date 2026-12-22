@@ -138,7 +138,7 @@ struct WelcomeView: View {
         VStack(spacing: 16) {
             WelcomeRow(title: "Get the Claude app", text: "Sign in with the same account as on this Mac.") { number(1) }
             WelcomeRow(title: "Open Code, then Pocket Claude", text: "It shows up when the switch is on.") { number(2) }
-            WelcomeRow(title: "Wait for the green smile", text: "Then close the lid. Your Mac needs internet, so turn on your phone's hotspot when you leave Wi\u{2011}Fi.") { number(3) }
+            WelcomeRow(title: "Wait for the smile", text: "Then close the lid. Your Mac needs internet, so turn on your phone's hotspot when you leave Wi\u{2011}Fi.") { number(3) }
         }
         .welcomeCard()
         WelcomeRow(title: "Turning it off", text: "Flip the switch here. Or ask Claude on your phone to run open pocketclaude://off") {

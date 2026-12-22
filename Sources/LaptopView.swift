@@ -4,13 +4,14 @@ import SwiftUI
 struct LaptopView: View {
     var mood: PanelState.Mood
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.theme) private var theme
     @State private var arrivals = 0 // how many times it has become ready
 
-    static func colors(for mood: PanelState.Mood) -> [Color] {
+    static func colors(for mood: PanelState.Mood, theme: Theme = .mint) -> [Color] {
         switch mood {
-        case .asleep: [Color(red: 0.42, green: 0.45, blue: 0.68), Color(red: 0.27, green: 0.29, blue: 0.50)]
+        case .asleep: theme.asleep
         case .waking: [Color(red: 0.36, green: 0.62, blue: 0.95), Color(red: 0.20, green: 0.42, blue: 0.82)]
-        case .ready: [Color(red: 0.27, green: 0.76, blue: 0.55), Color(red: 0.10, green: 0.56, blue: 0.42)]
+        case .ready: theme.ready
         case .needsHelp: [Color(red: 0.98, green: 0.67, blue: 0.30), Color(red: 0.88, green: 0.45, blue: 0.16)]
         }
     }
@@ -19,7 +20,7 @@ struct LaptopView: View {
         VStack(spacing: 0) {
             ZStack {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(LinearGradient(colors: Self.colors(for: mood), startPoint: .top, endPoint: .bottom))
+                    .fill(LinearGradient(colors: Self.colors(for: mood, theme: theme), startPoint: .top, endPoint: .bottom))
                 face
             }
             .frame(width: 104, height: 68)
@@ -84,7 +85,7 @@ struct LaptopView: View {
             .font(.system(size: 13, weight: .bold))
             .foregroundStyle(.white)
             .frame(width: 28, height: 28)
-            .background(Self.colors(for: mood)[1], in: Circle())
+            .background(Self.colors(for: mood, theme: theme)[1], in: Circle())
             .overlay(Circle().strokeBorder(.white, lineWidth: 2))
     }
 

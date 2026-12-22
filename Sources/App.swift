@@ -114,6 +114,7 @@ private struct ControllerPanel: View {
     var body: some View {
         PanelView(state: controller.panelState, actions: controller.panelActions(openSettings: openSettings))
             .onAppear(perform: controller.refresh)
+            .modifier(ControllerLook(controller: controller))
     }
 }
 
@@ -125,6 +126,7 @@ private struct ControllerWelcome: View {
         WelcomeView(state: controller.panelState, claude: controller.claude, actions: controller.panelActions(),
                     signIn: controller.signIn, checkClaude: controller.checkClaude, finish: finish)
             .onAppear(perform: controller.refresh)
+            .modifier(ControllerLook(controller: controller))
     }
 }
 
@@ -146,10 +148,20 @@ private struct ControllerSettings: View {
     var showWelcome: @MainActor () -> Void
 
     var body: some View {
-        SettingsView(minimumBattery: $controller.minimumBattery, turnsOffWhenIdle: $controller.turnsOffWhenIdle,
+        SettingsView(theme: $controller.theme, appearance: $controller.appearance, minimumBattery: $controller.minimumBattery, turnsOffWhenIdle: $controller.turnsOffWhenIdle,
                      showsWindowAtStart: $controller.showsWindowAtStart,
                      folderName: controller.folderName, canChooseFolder: !controller.isOn && !controller.isBusy,
                      chooseFolder: controller.chooseFolder,
                      opensAtLogin: LoginItem.isOn, setOpensAtLogin: LoginItem.set, showWelcome: showWelcome)
+            .modifier(ControllerLook(controller: controller))
+    }
+}
+
+/// Your theme, for everything inside a window.
+private struct ControllerLook: ViewModifier {
+    @ObservedObject var controller: PocketController
+
+    func body(content: Content) -> some View {
+        content.environment(\.theme, controller.theme).background(WindowAppearance(appearance: controller.appearance))
     }
 }

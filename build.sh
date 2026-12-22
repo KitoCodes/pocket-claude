@@ -40,7 +40,7 @@ if [[ "${1:-}" == test ]]; then
 fi
 
 if [[ "${1:-}" == pictures ]]; then
-    swiftc $flags $native Sources/{Core,Mac,RemoteControl,PanelState,LaptopView,WaitingDots,PanelView,SettingsView,WelcomeFrame,WelcomeView,MenuBarGlyph}.swift Tools/*.swift -o build/pictures
+    swiftc $flags $native Sources/{Core,Mac,RemoteControl,PanelState,Theme,LaptopView,WaitingDots,PanelView,SettingsView,WelcomeFrame,WelcomeView,MenuBarGlyph}.swift Tools/*.swift -o build/pictures
     build/pictures build
     iconutil -c icns build/AppIcon.iconset -o Resources/AppIcon.icns
     tiffutil -cathidpicheck build/disk-image@1x.png build/disk-image@2x.png -out Resources/disk-image/background.tiff

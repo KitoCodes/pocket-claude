@@ -24,6 +24,12 @@ final class PocketController: ObservableObject {
             lastWork = .now // switching it on starts a fresh hour
         }
     }
+    @Published var theme = UserDefaults.standard.string(forKey: "theme").flatMap(Theme.init) ?? .mint {
+        didSet { UserDefaults.standard.set(theme.rawValue, forKey: "theme") }
+    }
+    @Published var appearance = UserDefaults.standard.string(forKey: "appearance").flatMap(Appearance.init) ?? .automatic {
+        didSet { UserDefaults.standard.set(appearance.rawValue, forKey: "appearance") }
+    }
     @Published var showsWindowAtStart = UserDefaults.standard.object(forKey: "showsWindowAtStart") as? Bool ?? true {
         didSet { UserDefaults.standard.set(showsWindowAtStart, forKey: "showsWindowAtStart") }
     }

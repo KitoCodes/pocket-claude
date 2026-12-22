@@ -87,6 +87,7 @@ struct PanelView: View {
 struct PhoneSwitch: View {
     var state: PanelState
     var setOn: @MainActor (Bool) -> Void
+    @Environment(\.theme) private var theme
 
     var body: some View {
         Toggle(isOn: Binding(get: { state.isOn }, set: { setOn($0) })) {
@@ -96,7 +97,7 @@ struct PhoneSwitch: View {
         }
         .toggleStyle(.switch)
         .controlSize(.large)
-        .tint(LaptopView.colors(for: .ready)[1])
+        .tint(theme.ready[1])
         .disabled(state.isBusy)
         .padding(.horizontal, 14)
         .padding(.vertical, 12)

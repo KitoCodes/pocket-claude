@@ -59,10 +59,20 @@ for (name, state) in states {
     }
 }
 for dark in [false, true] {
-    let settings = SettingsView(minimumBattery: .constant(15), turnsOffWhenIdle: .constant(true), showsWindowAtStart: .constant(true), folderName: "Projects", opensAtLogin: false)
+    let settings = SettingsView(theme: .constant(.mint), appearance: .constant(.automatic), minimumBattery: .constant(15), turnsOffWhenIdle: .constant(true), showsWindowAtStart: .constant(true), folderName: "Projects", opensAtLogin: false)
         .background(Color(nsColor: .windowBackgroundColor))
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     try png(settings, scale: 2, dark: dark, to: folder.appendingPathComponent("settings-\(dark ? "dark" : "light").png"))
+}
+for theme in Theme.allCases {
+    for (name, state) in [("off", off), ("connecting", on(.starting)), ("ready", on(.connected))] {
+        for dark in [false, true] {
+            let view = PanelView(state: state).environment(\.theme, theme)
+                .background(Color(nsColor: .windowBackgroundColor))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            try png(view, scale: 2, dark: dark, to: folder.appendingPathComponent("theme-\(theme.rawValue)-\(name)-\(dark ? "dark" : "light").png"))
+        }
+    }
 }
 try png(BannerView(), scale: 2, to: folder.appendingPathComponent("banner.png"))
 for step in OpenStep.Step.allCases {
