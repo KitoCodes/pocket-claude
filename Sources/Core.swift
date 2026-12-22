@@ -75,12 +75,13 @@ enum SleepRule {
 /// Keeps the last part of a process's output. Safe to use from any thread.
 final class OutputTail: @unchecked Sendable {
     private let lock = NSLock()
-    private var text = ""
+    private var bytes = Data() // not text yet, because a letter can arrive in two pieces
+    private var text: String { String(decoding: bytes, as: UTF8.self) }
     private var latestSignal: RemoteSignal?
 
     func append(_ data: Data) {
         lock.lock(); defer { lock.unlock() }
-        text = String((text + String(decoding: data, as: UTF8.self)).suffix(8_000))
+        bytes = Data((bytes + data).suffix(8_000))
         latestSignal = RemoteSignal.detect(in: text) ?? latestSignal
     }
 

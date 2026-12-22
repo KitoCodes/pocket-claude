@@ -27,9 +27,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // A second copy would fight over the same sleep setting.
-        let copies = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
-        if copies.count > 1 { exit(0) }
+        if isSecondCopy { exit(0) }
         if controller.showsWindowAtStart { showWindow() }
+    }
+
+    /// The oldest copy stays. Without that rule, two copies opened at the same moment would both quit.
+    private var isSecondCopy: Bool {
+        func age(_ app: NSRunningApplication) -> (Date, pid_t) { (app.launchDate ?? .distantFuture, app.processIdentifier) }
+        return NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+            .contains { age($0) < age(.current) }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {

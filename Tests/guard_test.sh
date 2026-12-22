@@ -31,4 +31,15 @@ sh "$guard" $app2 "$dir/pid" true & g=$!
 sleep .3; kill -9 $app2; wait $app2 2>/dev/null; wait $g
 check "leaves unrelated processes alone" "$(kill -0 $other 2>/dev/null && echo yes)"
 kill $app $other 2>/dev/null
+
+# Remote Control that won't listen, and a restore that only works the third time
+sleep 60 & app=$!
+sh -c 'trap "" TERM; while :; do sleep 1; done' remote-control & remote=$!
+echo $remote > "$dir/pid"
+printf 'echo x >> "$1/tries"; [ "$(wc -l < "$1/tries")" -ge 3 ]\n' > "$dir/flaky.sh"
+sh "$guard" $app "$dir/pid" sh "$dir/flaky.sh" "$dir" & g=$!
+sleep .5; kill -9 $app; wait $app 2>/dev/null; wait $g
+check "tries again when restoring sleep fails" "$([ "$(wc -l < "$dir/tries")" -eq 3 ] && echo yes)"
+check "force-stops a stuck Remote Control" "$(gone $remote)"
+kill -9 $remote 2>/dev/null
 exit $result
