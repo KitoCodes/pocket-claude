@@ -37,6 +37,10 @@ check("stops when hot and closed", Safety.reasonToStop(power(80, .serious)) != n
 check("hot but open is fine", Safety.reasonToStop(power(80, lid: false, .serious)) == nil)
 check("warm and closed is fine", Safety.reasonToStop(power(80, .fair)) == nil)
 
+let pieces = OutputTail()
+for byte in "Ready ✓\n".utf8 { pieces.append(Data([byte])) }
+check("letters split in two still read right", pieces.lastLine == "Ready ✓")
+
 check("retry delays", [0, 1, 2, 3, 4, 5, 99].map(Retry.delay) == [5, 5, 10, 20, 40, 60, 60])
 
 // What the panel promises

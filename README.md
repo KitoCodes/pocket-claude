@@ -43,7 +43,43 @@ Turning it off undoes all of it. If the app crashes, a small helper undoes it to
 
 ## Install
 
-You need macOS 14 or later, [Claude Code](https://code.claude.com/docs) with a paid Claude plan, and Apple's Command Line Tools.
+<p align="center">
+  <a href="https://github.com/KitoCodes/pocket-claude/releases/latest/download/Pocket-Claude.dmg"><b>Download Pocket Claude for Mac</b></a>
+</p>
+
+It works on macOS 14 or later, on Apple silicon and Intel Macs. You also need [Claude Code](https://code.claude.com/docs/en/setup) with a paid Claude plan.
+
+1. Open the file you downloaded.
+2. Drag the laptop onto the **Applications** folder.
+3. Open **Pocket Claude** from Applications. The first time, your Mac stops it. That is expected, and the next part shows what to do.
+
+### The first time you open it
+
+Your Mac says "Pocket Claude" was not opened, because Apple could not check it. Apple only checks apps from makers who pay for its developer program, and this is a free hobby project. The code is all here if you want to read it first.
+
+**On macOS 15 or later**
+
+1. In the message, press **Done**.
+2. Open the Apple menu, then **System Settings**, then **Privacy & Security**.
+3. Scroll down to **Security**. Next to the line about Pocket Claude, press **Open Anyway**. The button stays for about an hour after you tried to open the app.
+4. Press **Open Anyway** again and enter your Mac's password.
+
+**On macOS 14**
+
+1. In Applications, hold Control and click **Pocket Claude**.
+2. Choose **Open**, then press **Open** again.
+
+You do this once for each version you download. A short welcome then shows you around.
+
+### Get a newer version
+
+Quit Pocket Claude, download it again, drag it to Applications and choose **Replace**. Your settings stay.
+
+If you once built it yourself, the old copy is in the Applications folder inside your home folder. Quit it and move it to the Trash, so you don't end up with two.
+
+### Build it yourself
+
+You need Apple's Command Line Tools with Swift 6.
 
 ```bash
 git clone https://github.com/KitoCodes/pocket-claude.git
@@ -57,13 +93,18 @@ cd pocket-claude
 ./build.sh install
 ```
 
-Then open **Pocket Claude** from `~/Applications`.
+Then open **Pocket Claude** from the Applications folder inside your home folder. Your Mac doesn't stop an app you built yourself.
 
 ## First time
 
-1. Flip the switch. Choose the folder Claude may work in. Your Mac then asks for your password, once.
-2. If it says "I need your help", press **Help me set up**. Type `y` and press Enter. When Claude is ready, press Ctrl+C and close that window.
-3. Wait for the green smile.
+The welcome walks you through this. You can skip it, and open it again from Settings.
+
+1. **Claude Code.** It checks that Claude Code is installed and signed in, and helps if it isn't.
+2. **A folder.** Choose the folder Claude may work in.
+3. **The switch.** Flip it. Your Mac asks for your password, once.
+4. **Your phone.** If it says "I need your help", press **Help me set up**. Type `y` and press Enter. When Claude is ready, press Ctrl+C and close that window.
+
+Then wait for the green smile.
 
 ## Every day
 
@@ -97,15 +138,19 @@ Press the gear in the panel, or Command and comma.
 ./build.sh pictures
 ```
 
-The first runs the tests. The second redraws the icon and every panel state into `build/`. [DESIGN.md](DESIGN.md) holds the design brief.
+The first runs the tests. The second redraws the icon and every screen into `build/`, and the download's background in `Resources/`. [DESIGN.md](DESIGN.md) holds the design brief.
+
+To build the download yourself, run `./build.sh dmg`. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to make a release.
 
 ## Remove it
 
-Quit the app and run:
+Don't only drag it to the Trash, because that leaves the password rule behind. Quit the app and run:
 
 ```bash
-./uninstall.sh
+"/Applications/Pocket Claude.app/Contents/Resources/uninstall.sh"
 ```
+
+If you built it yourself, run `./uninstall.sh` in the project folder instead. Both remove the app, the password rule and the settings.
 
 ## Help out
 
