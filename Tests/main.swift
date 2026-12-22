@@ -1,0 +1,85 @@
+import Foundation
+
+var failures = 0
+@MainActor func check(_ name: String, _ passed: Bool) {
+    print(passed ? "ok    \(name)" : "FAIL  \(name)")
+    if !passed { failures += 1 }
+}
+
+// Claude's messages
+check("consent question", RemoteSignal.detect(in: "visit claude.ai/code in a browser\nEnable Remote Control? (y/n) \nRemote Control did not start") == .needsConsent)
+check("untrusted folder", RemoteSignal.detect(in: "Error: Workspace not trusted.") == .needsTrust)
+check("signed out", RemoteSignal.detect(in: "You must be logged in to use Remote Control.") == .needsLogin)
+check("connected", RemoteSignal.detect(in: "Continue at https://claude.ai/code/session_1") == .connected)
+check("unknown output", RemoteSignal.detect(in: "starting") == nil)
+
+let tail = OutputTail()
+tail.append(Data("https://claude.ai/co".utf8)); tail.append(Data("de?environment=1\n".utf8))
+check("address split across reads", tail.signal == .connected)
+tail.append(Data(String(repeating: "x", count: 20_000).utf8)); tail.append(Data("\n\u{1B}[31mlast words\u{1B}[0m\n\n".utf8))
+check("stays connected after long output", tail.signal == .connected)
+check("last line without colour codes", tail.lastLine == "last words")
+
+// Safety
+func power(_ percent: Int?, battery: Bool = true, lid: Bool = true, _ heat: ProcessInfo.ThermalState = .nominal) -> PowerReading {
+    PowerReading(batteryPercent: percent, onBattery: battery, lidClosed: lid, thermal: heat)
+}
+check("runs at 16%", Safety.reasonToStop(power(16)) == nil)
+check("stops at 15%", Safety.reasonToStop(power(15)) != nil)
+check("low but plugged in is fine", Safety.reasonToStop(power(5, battery: false)) == nil)
+check("no battery is fine", Safety.reasonToStop(power(nil, battery: false)) == nil)
+check("stops when hot and closed", Safety.reasonToStop(power(80, .serious)) != nil && Safety.reasonToStop(power(80, .critical)) != nil)
+check("hot but open is fine", Safety.reasonToStop(power(80, lid: false, .serious)) == nil)
+check("warm and closed is fine", Safety.reasonToStop(power(80, .fair)) == nil)
+
+check("retry delays", [0, 1, 2, 3, 4, 5, 99].map(Retry.delay) == [5, 5, 10, 20, 40, 60, 60])
+
+// What the panel promises
+let ready = PanelState(isOn: true, remote: .connected, sleepDisabled: true)
+check("says the lid can close when ready", ready.mood == .ready && ready.advice.contains("You can close the lid"))
+let notReady: [PanelState] = [
+    PanelState(), PanelState(sleepDisabled: true), PanelState(isOn: true, isBusy: true, remote: .connected, sleepDisabled: true),
+    PanelState(isOn: true, remote: .connected), PanelState(isOn: true, remote: .starting, sleepDisabled: true),
+    PanelState(isOn: true, remote: .retrying("x"), sleepDisabled: true), PanelState(isOn: true, remote: .needsSetup("x"), sleepDisabled: true),
+]
+check("never says so too early", notReady.allSatisfy { $0.mood != .ready && !$0.advice.contains("You can close") })
+check("offers to fix a Mac that can't sleep", PanelState(sleepDisabled: true).fix == .restoreSleep && PanelState().fix == nil)
+check("offers to finish setup", notReady[6].fix == .finishSetup)
+
+// The password rule, checked by sudo's own validator
+let rule = FileManager.default.temporaryDirectory.appendingPathComponent("pocket-rule-\(getpid())")
+try (SleepRule.contents(uid: getuid()) + "\n").write(to: rule, atomically: true, encoding: .utf8)
+try FileManager.default.setAttributes([.posixPermissions: 0o440], ofItemAtPath: rule.path)
+check("sudo accepts the rule", await Mac.run("/usr/sbin/visudo", ["-cf", rule.path]))
+try FileManager.default.removeItem(at: rule)
+
+// Remote Control supervision, against a stand-in for claude
+@MainActor func supervise(_ script: String, seconds: Double) async -> (states: [RemoteControl.State], runs: Int, pid: pid_t?, stopTime: Double) {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try! FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let fake = dir.appendingPathComponent("claude"), pidFile = dir.appendingPathComponent("pid")
+    try! "#!/bin/sh\necho run >> runs\n\(script)\n".write(to: fake, atomically: true, encoding: .utf8)
+    try! FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: fake.path)
+    var states: [RemoteControl.State] = []
+    let remote = RemoteControl(pidFile: pidFile, findClaude: { fake.path }) { states.append($0) }
+    remote.start(in: dir)
+    try? await Task.sleep(for: .seconds(seconds))
+    let pid = (try? String(contentsOf: pidFile, encoding: .utf8)).flatMap { pid_t($0) }
+    let began = Date()
+    await remote.stop()
+    let runs = ((try? String(contentsOf: dir.appendingPathComponent("runs"), encoding: .utf8)) ?? "").split(separator: "\n").count
+    return (states, runs, pid, Date().timeIntervalSince(began))
+}
+async let steadyRun = supervise("echo https://claude.ai/code/x; exec sleep 30", seconds: 2)
+async let droppedRun = supervise("echo https://claude.ai/code/x; sleep 1", seconds: 8)
+async let consentRun = supervise("echo 'Enable Remote Control? (y/n)'; exit 1", seconds: 7)
+async let stubbornRun = supervise("trap '' TERM; echo https://claude.ai/code/x; while :; do sleep 1; done", seconds: 2)
+let (steady, dropped, consent, stubborn) = await (steadyRun, droppedRun, consentRun, stubbornRun)
+check("connects, then stops", steady.states == [.starting, .connected, .stopped])
+check("stopping ends the process", steady.pid.map { kill($0, 0) != 0 } == true)
+check("reconnects after a drop", dropped.runs == 2 && dropped.states.contains(.retrying("Connection dropped.")))
+check("asks for setup and keeps checking", consent.runs == 2 && consent.states.contains(.needsSetup("Press the button, then type y and press Enter.")))
+check("force-stops a stuck process", stubborn.stopTime < 8 && stubborn.pid.map { kill($0, 0) != 0 } == true)
+
+exit(failures == 0 ? 0 : 1)

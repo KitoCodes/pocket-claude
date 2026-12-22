@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Pocket Claude</string>
+<key>CFBundleIdentifier</key><string>ge.kito.pocket-claude</string>
+<key>CFBundleExecutable</key><string>PocketClaude</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSUIElement</key><true/>
+<key>NSDesktopFolderUsageDescription</key><string>Claude works in your chosen folder when you use it from your phone.</string>
+<key>NSDocumentsFolderUsageDescription</key><string>Claude works in your chosen folder when you use it from your phone.</string>
+<key>NSDownloadsFolderUsageDescription</key><string>Claude works in your chosen folder when you use it from your phone.</string>
+<key>CFBundleURLTypes</key><array><dict>
+<key>CFBundleURLName</key><string>ge.kito.pocket-claude</string>
+<key>CFBundleURLSchemes</key><array><string>pocketclaude</string></array>
+</dict></array>
+</dict></plist>

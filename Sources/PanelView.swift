@@ -1,0 +1,101 @@
+import SwiftUI
+
+struct PanelActions {
+    var setOn: @MainActor (Bool) -> Void = { _ in }
+    var finishSetup: @MainActor () -> Void = {}
+    var restoreSleep: @MainActor () -> Void = {}
+    var chooseFolder: @MainActor () -> Void = {}
+    var quit: @MainActor () -> Void = {}
+}
+
+struct PanelView: View {
+    var state: PanelState
+    var actions = PanelActions()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: 16) {
+            LaptopView(mood: state.mood)
+                .padding(.top, 14)
+
+            VStack(spacing: 4) {
+                Text(state.headline)
+                    .font(.title2.weight(.semibold))
+                Text(state.advice)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+
+            if let notice = state.notice {
+                Label(notice, systemImage: "info.circle.fill")
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(10)
+                    .background(.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+
+            fixButton
+
+            Toggle(isOn: Binding(get: { state.isOn }, set: { actions.setOn($0) })) {
+                Text("Use from my phone")
+                    .font(.body.weight(.medium))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .toggleStyle(.switch)
+            .controlSize(.large)
+            .tint(LaptopView.colors(for: .ready)[1])
+            .disabled(state.isBusy)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+            VStack(spacing: 8) {
+                detail("folder", "Claude works in") {
+                    Button(state.folderName, action: actions.chooseFolder)
+                        .disabled(state.isOn || state.isBusy)
+                        .help(state.isOn ? "Turn me off to pick another folder" : "Pick another folder")
+                }
+                if let battery = state.batteryText {
+                    detail("battery.75percent", "Battery") { Text(battery).monospacedDigit() }
+                }
+            }
+
+            HStack {
+                Text("I turn off by myself at \(Safety.minimumBattery)% battery, or if I get too hot in your bag.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 12)
+                Button("Quit", action: actions.quit)
+            }
+        }
+        .padding(16)
+        .frame(width: 320)
+        .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 1), value: state.mood)
+    }
+
+    @ViewBuilder private var fixButton: some View {
+        switch state.fix {
+        case .finishSetup: bigButton("Help me set up", actions.finishSetup)
+        case .restoreSleep: bigButton("Let my Mac sleep again", actions.restoreSleep)
+        case nil: EmptyView()
+        }
+    }
+
+    private func bigButton(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) { Text(title).frame(maxWidth: .infinity) }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+    }
+
+    private func detail(_ symbol: String, _ name: String, @ViewBuilder value: () -> some View) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 20).accessibilityHidden(true)
+            Text(name)
+            Spacer()
+            value()
+        }
+    }
+}
