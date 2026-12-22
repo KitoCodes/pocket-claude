@@ -31,7 +31,7 @@ binary=PocketClaude
 app="build/$name.app"
 
 if [[ "${1:-}" == test ]]; then
-    swiftc $flags $native Sources/{Core,Mac,RemoteControl,PanelState,FirstOpen}.swift Tests/main.swift -o build/tests
+    swiftc $flags $native Sources/{Core,Mac,RemoteControl,PanelState,FirstOpen,WorkWatch}.swift Tests/main.swift -o build/tests
     sh Tests/guard_test.sh & guard_tests=$!
     result=0
     build/tests || result=1

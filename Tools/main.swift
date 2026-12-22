@@ -43,10 +43,11 @@ let base = PanelState(sleepDisabled: true, batteryPercent: 87, onBattery: true, 
 func on(_ remote: RemoteControl.State) -> PanelState { var s = base; s.isOn = true; s.remote = remote; return s }
 var off = base; off.sleepDisabled = false
 var stopped = off; stopped.batteryPercent = 15
+var idle = off; idle.notice = "Turned off automatically. No Claude agent worked for an hour."
 stopped.notice = "Turned off automatically. Battery is at 15%. Charge above 15% or plug in."
 let states = [("off", off), ("connecting", on(.starting)), ("ready", on(.connected)), ("ready-claude-app", on(.servedByClaudeApp)),
               ("setup", on(.needsSetup("Press the button, then type y and press Enter."))),
-              ("retrying", on(.retrying("Connection dropped."))), ("cant-sleep", base), ("low-battery", stopped)]
+              ("retrying", on(.retrying("Connection dropped."))), ("cant-sleep", base), ("low-battery", stopped), ("idle", idle)]
 
 _ = NSApplication.shared
 for (name, state) in states {
@@ -58,7 +59,7 @@ for (name, state) in states {
     }
 }
 for dark in [false, true] {
-    let settings = SettingsView(minimumBattery: .constant(15), showsWindowAtStart: .constant(true), folderName: "Projects", opensAtLogin: false)
+    let settings = SettingsView(minimumBattery: .constant(15), turnsOffWhenIdle: .constant(true), showsWindowAtStart: .constant(true), folderName: "Projects", opensAtLogin: false)
         .background(Color(nsColor: .windowBackgroundColor))
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     try png(settings, scale: 2, dark: dark, to: folder.appendingPathComponent("settings-\(dark ? "dark" : "light").png"))

@@ -56,7 +56,7 @@ struct PanelView: View {
             }
 
             HStack {
-                Text("I turn off by myself at \(state.minimumBattery)% battery, or if I get too hot in your bag.")
+                Text(state.promise)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

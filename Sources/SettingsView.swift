@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Binding var minimumBattery: Int
+    @Binding var turnsOffWhenIdle: Bool
     @Binding var showsWindowAtStart: Bool
     var folderName: String
     var canChooseFolder = true
@@ -19,6 +20,10 @@ struct SettingsView: View {
                 } label: {
                     Text("Turn off at low battery")
                     Text("So your Mac doesn't run empty in your bag.")
+                }
+                Toggle(isOn: $turnsOffWhenIdle) {
+                    Text("Turn off after an hour without work")
+                    Text("Saves battery when no Claude agent is working. You can only turn it on again at your Mac.")
                 }
                 LabeledContent {
                     Button(folderName, action: chooseFolder).disabled(!canChooseFolder)

@@ -15,7 +15,13 @@ final class PocketController: ObservableObject {
     @Published var minimumBattery = Safety.minimumBattery(saved: UserDefaults.standard.integer(forKey: "minimumBattery")) {
         didSet {
             UserDefaults.standard.set(minimumBattery, forKey: "minimumBattery")
-            checkPower()
+            check()
+        }
+    }
+    @Published var turnsOffWhenIdle = UserDefaults.standard.object(forKey: "turnsOffWhenIdle") as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(turnsOffWhenIdle, forKey: "turnsOffWhenIdle")
+            lastWork = .now // switching it on starts a fresh hour
         }
     }
     @Published var showsWindowAtStart = UserDefaults.standard.object(forKey: "showsWindowAtStart") as? Bool ?? true {
@@ -31,6 +37,8 @@ final class PocketController: ObservableObject {
     private var lastOperation: Task<Void, Never>?
     /// Turning off didn't bring normal sleep back, so keep trying. The lid may be closed with nobody looking.
     private var owesNormalSleep = false
+    /// When an agent last worked, or when the switch was flipped.
+    private var lastWork = Date.now
 
     init() {
         let files = FileManager.default
@@ -39,14 +47,14 @@ final class PocketController: ObservableObject {
         try? files.createDirectory(at: support, withIntermediateDirectories: true)
         folder = UserDefaults.standard.string(forKey: Self.folderKey).map { URL(fileURLWithPath: $0) }
         monitor = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.checkPower() }
+            MainActor.assumeIsolated { self?.check() }
         }
     }
 
     var panelState: PanelState {
         PanelState(isOn: isOn, isBusy: isBusy, remote: remote, sleepDisabled: sleepDisabled,
                    batteryPercent: power.batteryPercent, onBattery: power.onBattery,
-                   minimumBattery: minimumBattery, folderName: folderName, hasFolder: folder != nil, notice: notice)
+                   minimumBattery: minimumBattery, turnsOffWhenIdle: turnsOffWhenIdle, folderName: folderName, hasFolder: folder != nil, notice: notice)
     }
 
     var folderName: String { folder?.lastPathComponent ?? "Choose…" }
@@ -144,6 +152,7 @@ final class PocketController: ObservableObject {
         }
         owesNormalSleep = false
         notice = nil
+        lastWork = .now
         isOn = true
         remoteControl.start(in: folder)
     }
@@ -203,7 +212,7 @@ final class PocketController: ObservableObject {
         sleepDisabled = Mac.sleepDisabled
     }
 
-    private func checkPower() {
+    private func check() {
         refresh()
         guard !isBusy else { return }
         if owesNormalSleep {
@@ -212,7 +221,13 @@ final class PocketController: ObservableObject {
         guard isOn else { return }
         // Without the guard, a crash would leave the Mac awake for good.
         if guardProcess?.isRunning != true { _ = startGuard() }
-        guard let reason = Safety.reasonToStop(power, minimumBattery: minimumBattery) else { return }
+        guard let reason = Safety.reasonToStop(power, minimumBattery: minimumBattery) ?? idleReason() else { return }
         turnOff(reason: "Turned off automatically. \(reason)")
+    }
+
+    private func idleReason() -> String? {
+        guard turnsOffWhenIdle else { return nil }
+        lastWork = max(lastWork, WorkWatch.lastWork() ?? lastWork)
+        return WorkWatch.reasonToStop(lastWork: lastWork)
     }
 }

@@ -57,6 +57,33 @@ check("never says so too early", notReady.allSatisfy { $0.mood != .ready && !$0.
 check("offers to fix a Mac that can't sleep", PanelState(sleepDisabled: true).fix == .restoreSleep && PanelState().fix == nil)
 check("offers to finish setup", notReady[6].fix == .finishSetup)
 
+// Turning off when nobody works
+let now = Date(timeIntervalSince1970: 1_800_000_000)
+let desk = FileManager.default.temporaryDirectory.appendingPathComponent("sessions-\(getpid())")
+/// What the watch says about one agent, or about a file with this text. Process 7 started at noon and 8 is gone.
+@MainActor func watch(_ status: String?, minutesAgo: Double = 0, pid: Int = 7, start: String = "Thu Jan 1 12:00:00 2026", text: String? = nil) throws -> Date? {
+    try? FileManager.default.removeItem(at: desk)
+    try FileManager.default.createDirectory(at: desk, withIntermediateDirectories: true)
+    if let status {
+        let file = text ?? #"{"pid":\#(pid),"status":"\#(status)","statusUpdatedAt":\#((now.timeIntervalSince1970 - minutesAgo * 60) * 1000),"procStart":"\#(start)"}"#
+        try file.write(to: desk.appendingPathComponent("\(pid).json"), atomically: true, encoding: .utf8)
+    }
+    return WorkWatch.lastWork(in: desk, now: now) { $0 == 7 ? Date(timeIntervalSince1970: 1_767_268_800) : nil }
+}
+func ago(_ minutes: Double) -> Date { now.addingTimeInterval(-minutes * 60) }
+check("a working agent counts, however long it takes", try watch("busy", minutesAgo: 500) == now)
+check("a resting agent counts from when it stopped", try watch("idle", minutesAgo: 20) == ago(20))
+check("a forgotten question or command doesn't count for ever", try ["waiting", "shell"].allSatisfy { try watch($0, minutesAgo: 90) == ago(90) })
+check("an agent that is gone doesn't count", try watch("busy", pid: 8) == nil)
+check("a leftover file can't speak for another program", try watch("busy", start: "Thu Jan 1 09:00:00 2026") == nil)
+check("nobody running", try watch(nil) == nil)
+check("stays on when it can't tell", try watch("new word", minutesAgo: 90) == now && watch("", text: "{") == now
+      && watch("", text: #"{"pid":7,"status":"idle"}"#) == now && WorkWatch.lastWork(in: desk.appendingPathComponent("missing"), now: now) == now)
+try? FileManager.default.removeItem(at: desk)
+check("turns off after an hour, not before", WorkWatch.reasonToStop(lastWork: ago(59.9), now: now) == nil && WorkWatch.reasonToStop(lastWork: ago(60), now: now) != nil)
+check("knows when a process started", WorkWatch.processStart(getpid()).map { abs($0.timeIntervalSinceNow) < 300 } == true && WorkWatch.processStart(-1) == nil)
+check("only promises to turn off when idle if it will", PanelState().promise.contains("an hour") && !PanelState(turnsOffWhenIdle: false).promise.contains("an hour"))
+
 // The password rule, checked by sudo's own validator
 let rule = FileManager.default.temporaryDirectory.appendingPathComponent("pocket-rule-\(getpid())")
 try (SleepRule.contents(uid: getuid()) + "\n").write(to: rule, atomically: true, encoding: .utf8)

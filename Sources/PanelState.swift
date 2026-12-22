@@ -7,6 +7,7 @@ struct PanelState: Equatable {
     var batteryPercent: Int?
     var onBattery = false
     var minimumBattery = Safety.defaultMinimumBattery
+    var turnsOffWhenIdle = true
     var folderName = ""
     var hasFolder = true
     var notice: String?
@@ -59,6 +60,12 @@ struct PanelState: Equatable {
         if !isOn, sleepDisabled { return .restoreSleep }
         if isOn, case .needsSetup = remote { return .finishSetup }
         return nil
+    }
+
+    var promise: String {
+        turnsOffWhenIdle
+            ? "I turn off by myself at \(minimumBattery)% battery, after an hour without work, or if I get too hot in your bag."
+            : "I turn off by myself at \(minimumBattery)% battery, or if I get too hot in your bag."
     }
 
     var batteryText: String? {

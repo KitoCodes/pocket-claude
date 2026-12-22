@@ -37,7 +37,7 @@ A closed Mac falls asleep, and a sleeping Mac can't talk to your phone. The swit
 
 1. **Keeps the Mac awake with the lid closed.** `caffeinate` can't do this alone, so it also uses `pmset disablesleep`.
 2. **Connects Claude to your phone.** It runs Claude Code's own Remote Control and restarts it if the internet drops.
-3. **Watches for trouble.** It turns itself off at 15% battery (you can change that), or if the Mac gets too hot while closed.
+3. **Watches for trouble.** It turns itself off at 15% battery (you can change that), after an hour without work (you can switch that off), or if the Mac gets too hot while closed.
 
 Turning it off undoes all of it. If the app crashes, a small helper undoes it too.
 
@@ -134,12 +134,14 @@ To turn it off from your phone, ask Claude to run `open pocketclaude://off`. You
 Press the gear in the panel, or Command and comma.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/settings-dark.png"><img src="docs/settings-light.png" width="380" alt="Settings: battery limit, folder, open at login, and show the window"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/settings-dark.png"><img src="docs/settings-light.png" width="380" alt="Settings: battery limit, turning off after an hour without work, folder, open at login, and show the window"></picture>
 </p>
 
 ## Good to know
 
 - **Heat.** A working Mac in a closed bag gets warm. Leave it some air and avoid long, heavy jobs.
+- **An hour without work.** If no Claude agent on your Mac works for an hour, Pocket Claude turns itself off and your Mac can sleep. Your phone can't reach it then, until you flip the switch at the Mac. A question nobody answers, or a command left running, doesn't count as work after that hour. To keep it on, switch off **Turn off after an hour without work** in Settings.
+- **What it reads.** To know if Claude is working, it looks at the small status files in `~/.claude/sessions`. It never opens your chats. If a Claude update changes those files and it can't tell, it stays on.
 - **Password.** Setup adds `/etc/sudoers.d/pocket-claude`. It lets your account run two exact commands without a password: sleep off and sleep on. Nothing else.
 - **Permissions.** Claude still asks before risky actions. The question appears on your phone.
 

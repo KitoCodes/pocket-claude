@@ -146,7 +146,8 @@ private struct ControllerSettings: View {
     var showWelcome: @MainActor () -> Void
 
     var body: some View {
-        SettingsView(minimumBattery: $controller.minimumBattery, showsWindowAtStart: $controller.showsWindowAtStart,
+        SettingsView(minimumBattery: $controller.minimumBattery, turnsOffWhenIdle: $controller.turnsOffWhenIdle,
+                     showsWindowAtStart: $controller.showsWindowAtStart,
                      folderName: controller.folderName, canChooseFolder: !controller.isOn && !controller.isBusy,
                      chooseFolder: controller.chooseFolder,
                      opensAtLogin: LoginItem.isOn, setOpensAtLogin: LoginItem.set, showWelcome: showWelcome)
