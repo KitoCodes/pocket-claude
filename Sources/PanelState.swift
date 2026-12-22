@@ -8,6 +8,7 @@ struct PanelState: Equatable {
     var onBattery = false
     var minimumBattery = Safety.defaultMinimumBattery
     var folderName = ""
+    var hasFolder = true
     var notice: String?
 
     enum Mood: Equatable { case asleep, waking, ready, needsHelp }

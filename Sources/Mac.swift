@@ -34,11 +34,12 @@ enum Mac {
     }
 
     /// Runs a command off the main thread. Returns whether it succeeded.
-    static func run(_ path: String, _ arguments: [String]) async -> Bool {
+    static func run(_ path: String, _ arguments: [String], environment: [String: String]? = nil) async -> Bool {
         await withCheckedContinuation { continuation in
             let process = Process()
             process.executableURL = URL(fileURLWithPath: path)
             process.arguments = arguments
+            if let environment { process.environment = environment }
             process.standardInput = FileHandle.nullDevice
             process.standardOutput = FileHandle.nullDevice
             process.standardError = FileHandle.nullDevice
@@ -81,5 +82,15 @@ enum Mac {
             .filter { !$0.key.hasPrefix("CLAUDE") && !$0.key.hasPrefix("ANTHROPIC") }
         env["PATH"] = "/opt/homebrew/bin:\(NSHomeDirectory())/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
         return env
+    }
+}
+
+/// What the welcome needs to know about Claude Code on this Mac.
+enum ClaudeCode: Equatable {
+    case checking, missing, signedOut, ready
+
+    static func check(claude: String? = Mac.claudePath) async -> ClaudeCode {
+        guard let claude else { return .missing }
+        return await Mac.run(claude, ["auth", "status"], environment: Mac.claudeEnvironment) ? .ready : .signedOut
     }
 }

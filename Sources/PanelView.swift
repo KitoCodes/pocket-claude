@@ -40,20 +40,9 @@ struct PanelView: View {
                     .transition(.opacity.combined(with: .scale(scale: reduceMotion ? 1 : 0.97)).animation(.easeOut(duration: 0.2)))
             }
 
-            fixButton
+            FixButton(state: state, actions: actions)
 
-            Toggle(isOn: Binding(get: { state.isOn }, set: { actions.setOn($0) })) {
-                Text("Use from my phone")
-                    .font(.body.weight(.medium))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .toggleStyle(.switch)
-            .controlSize(.large)
-            .tint(LaptopView.colors(for: .ready)[1])
-            .disabled(state.isBusy)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            PhoneSwitch(state: state, setOn: actions.setOn)
 
             VStack(spacing: 8) {
                 detail("folder", "Claude works in") {
@@ -84,20 +73,6 @@ struct PanelView: View {
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: state.notice)
     }
 
-    @ViewBuilder private var fixButton: some View {
-        switch state.fix {
-        case .finishSetup: bigButton("Help me set up", actions.finishSetup)
-        case .restoreSleep: bigButton("Let my Mac sleep again", actions.restoreSleep)
-        case nil: EmptyView()
-        }
-    }
-
-    private func bigButton(_ title: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) { Text(title).frame(maxWidth: .infinity) }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-    }
-
     private func detail(_ symbol: String, _ name: String, @ViewBuilder value: () -> some View) -> some View {
         HStack(spacing: 8) {
             Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 20).accessibilityHidden(true)
@@ -105,5 +80,56 @@ struct PanelView: View {
             Spacer()
             value()
         }
+    }
+}
+
+/// The one switch. The panel and the welcome both show it.
+struct PhoneSwitch: View {
+    var state: PanelState
+    var setOn: @MainActor (Bool) -> Void
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { state.isOn }, set: { setOn($0) })) {
+            Text("Use from my phone")
+                .font(.body.weight(.medium))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .toggleStyle(.switch)
+        .controlSize(.large)
+        .tint(LaptopView.colors(for: .ready)[1])
+        .disabled(state.isBusy)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
+/// The one button that fixes what is wrong, when something is.
+struct FixButton: View {
+    var state: PanelState
+    var actions: PanelActions
+
+    var body: some View {
+        switch state.fix {
+        case .finishSetup: BigButton("Help me set up", action: actions.finishSetup)
+        case .restoreSleep: BigButton("Let my Mac sleep again", action: actions.restoreSleep)
+        case nil: EmptyView()
+        }
+    }
+}
+
+struct BigButton: View {
+    var title: String
+    var action: @MainActor () -> Void
+
+    init(_ title: String, action: @escaping @MainActor () -> Void) {
+        self.title = title
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) { Text(title).frame(maxWidth: .infinity) }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
     }
 }

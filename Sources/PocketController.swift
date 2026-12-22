@@ -9,6 +9,7 @@ final class PocketController: ObservableObject {
     @Published private(set) var sleepDisabled = Mac.sleepDisabled
     @Published private(set) var power = Mac.readPower()
     @Published private(set) var notice: String?
+    @Published private(set) var claude = ClaudeCode.checking
     /// nil until you pick one. Claude can change files in it, so it must be your choice.
     @Published private(set) var folder: URL?
     @Published var minimumBattery = Safety.minimumBattery(saved: UserDefaults.standard.integer(forKey: "minimumBattery")) {
@@ -43,7 +44,7 @@ final class PocketController: ObservableObject {
     var panelState: PanelState {
         PanelState(isOn: isOn, isBusy: isBusy, remote: remote, sleepDisabled: sleepDisabled,
                    batteryPercent: power.batteryPercent, onBattery: power.onBattery,
-                   minimumBattery: minimumBattery, folderName: folderName, notice: notice)
+                   minimumBattery: minimumBattery, folderName: folderName, hasFolder: folder != nil, notice: notice)
     }
 
     var folderName: String { folder?.lastPathComponent ?? "Choose…" }
@@ -83,19 +84,21 @@ final class PocketController: ObservableObject {
         UserDefaults.standard.set(url.path, forKey: Self.folderKey)
     }
 
-    /// Opens Terminal at Claude's own questions. Those answers have to come from the user.
+    func checkClaude() async {
+        guard claude != .ready else { return }
+        claude = await ClaudeCode.check()
+    }
+
+    func signIn() { openTerminal(SetupScript.signIn) }
+
     func openSetup() {
         guard let folder else { return }
+        openTerminal(SetupScript.connect(folder: folder.path))
+    }
+
+    /// Opens Terminal at Claude's own questions. Those answers have to come from the user.
+    private func openTerminal(_ text: String) {
         let script = support.appendingPathComponent("Setup.command")
-        let quotedFolder = "'" + folder.path.replacingOccurrences(of: "'", with: "'\\''") + "'"
-        let text = """
-        #!/bin/zsh -l
-        export PATH="/opt/homebrew/bin:$HOME/.local/bin:/usr/local/bin:$PATH"
-        cd \(quotedFolder) || exit 1
-        claude auth status >/dev/null 2>&1 || claude auth login
-        echo "Answer y to the questions below. When Claude says it is ready, press Ctrl+C and close this window."
-        claude remote-control
-        """
         do {
             try text.write(to: script, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: script.path)

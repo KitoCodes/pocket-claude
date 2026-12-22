@@ -92,4 +92,40 @@ check("takes over when the Claude app stops", takeover.states == [.starting, .se
 check("asks for setup and keeps checking", consent.runs == 2 && consent.states.contains(.needsSetup("Press the button, then type y and press Enter.")))
 check("force-stops a stuck process", stubborn.stopTime < 8 && stubborn.pid.map { kill($0, 0) != 0 } == true)
 
+// What the welcome finds out about Claude Code
+@MainActor func claudeCheck(exit code: Int) async throws -> ClaudeCode {
+    let fake = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: fake) }
+    try "#!/bin/sh\n[ \"$*\" = 'auth status' ] && exit \(code)\nexit 9\n".write(to: fake, atomically: true, encoding: .utf8)
+    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: fake.path)
+    return await ClaudeCode.check(claude: fake.path)
+}
+check("Claude Code is missing", await ClaudeCode.check(claude: nil) == .missing)
+check("Claude Code is signed out", try await claudeCheck(exit: 1) == .signedOut)
+check("Claude Code is ready", try await claudeCheck(exit: 0) == .ready)
+
+// The setup window, against a stand-in for claude
+let odd = FileManager.default.temporaryDirectory.appendingPathComponent("it's $HOME \(getpid())")
+try FileManager.default.createDirectory(at: odd, withIntermediateDirectories: true)
+let connect = SetupScript.connect(folder: odd.path).replacingOccurrences(of: "claude auth status", with: "true")
+    .replacingOccurrences(of: "\nclaude remote-control", with: "\npwd > here")
+check("setup opens the chosen folder, whatever its name", await Mac.run("/bin/zsh", ["-c", connect])
+      && (try? String(contentsOf: odd.appendingPathComponent("here"), encoding: .utf8))?.contains("it's $HOME") == true)
+try FileManager.default.removeItem(at: odd)
+check("setup scripts start a login shell", [SetupScript.signIn, SetupScript.connect(folder: "/x")].allSatisfy { $0.hasPrefix("#!/bin/zsh -l\nexport PATH=") })
+
+// The first time it opens
+let settingsName = "pocket-claude-tests-\(getpid())"
+let settings = UserDefaults(suiteName: settingsName)!
+check("a new person gets the welcome", FirstOpen.needsWelcome(settings))
+FirstOpen.welcomeSeen(settings)
+check("the welcome shows only once", !FirstOpen.needsWelcome(settings))
+settings.removePersistentDomain(forName: settingsName)
+let app = URL(fileURLWithPath: "/Applications/Pocket Claude.app")
+let homeCopy = URL(fileURLWithPath: "/Users/k/Applications/Pocket Claude.app")
+check("starts when it is installed and alone", FirstOpen.problem(app: app, isReadOnly: false, openCopies: []) == nil)
+check("asks to be installed when opened from the disk image", FirstOpen.problem(app: app, isReadOnly: true, openCopies: [homeCopy]) == .notInstalled)
+check("the same copy twice closes quietly", FirstOpen.problem(app: app, isReadOnly: false, openCopies: [URL(fileURLWithPath: "/Applications/Pocket Claude.app/")]) == .alreadyOpen)
+check("says where the other copy is", FirstOpen.problem(app: app, isReadOnly: false, openCopies: [homeCopy]) == .otherCopyOpen(homeCopy))
+
 exit(failures == 0 ? 0 : 1)

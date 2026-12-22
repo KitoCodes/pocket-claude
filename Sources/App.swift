@@ -20,20 +20,22 @@ struct PocketClaudeApp: App {
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let controller = PocketController()
     private var window: NSWindow?
     private var settingsWindow: NSWindow?
+    private var welcomeWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // A second copy would fight over the same sleep setting.
-        let copies = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
-        if copies.count > 1 { exit(0) }
-        if controller.showsWindowAtStart { showWindow() }
+        if let problem = FirstOpen.currentProblem() {
+            FirstOpen.explain(problem)
+            exit(0) // a second copy would fight over the same sleep setting
+        }
+        if FirstOpen.needsWelcome() { showWelcome() } else if controller.showsWindowAtStart { showWindow() }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        showWindow()
+        if let welcomeWindow { show(welcomeWindow) } else { showWindow() }
         return false
     }
 
@@ -48,9 +50,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func showSettings() {
-        let window = settingsWindow ?? PanelWindow(title: "Pocket Claude Settings", content: ControllerSettings(controller: controller))
+        let window = settingsWindow ?? PanelWindow(title: "Pocket Claude Settings", content: ControllerSettings(controller: controller, showWelcome: showWelcome))
         settingsWindow = window
         show(window)
+    }
+
+    private func showWelcome() {
+        let window = welcomeWindow ?? PanelWindow(title: "Welcome", content: ControllerWelcome(controller: controller) { [weak self] in
+            self?.welcomeWindow?.close()
+        })
+        window.delegate = self
+        welcomeWindow = window
+        show(window)
+    }
+
+    /// Finishing, skipping and closing the welcome all end here.
+    func windowWillClose(_ notification: Notification) {
+        FirstOpen.welcomeSeen()
+        // The window is still closing, so let that finish first.
+        DispatchQueue.main.async {
+            self.welcomeWindow = nil
+            self.showWindow()
+        }
     }
 
     private func show(_ window: NSWindow) {
@@ -91,25 +112,43 @@ private struct ControllerPanel: View {
     var openSettings: @MainActor () -> Void
 
     var body: some View {
-        PanelView(state: controller.panelState, actions: PanelActions(
-            setOn: { $0 ? controller.turnOn() : controller.turnOff() },
-            finishSetup: controller.openSetup,
-            restoreSleep: controller.restoreNormalSleep,
-            chooseFolder: controller.chooseFolder,
+        PanelView(state: controller.panelState, actions: controller.panelActions(openSettings: openSettings))
+            .onAppear(perform: controller.refresh)
+    }
+}
+
+private struct ControllerWelcome: View {
+    @ObservedObject var controller: PocketController
+    var finish: @MainActor () -> Void
+
+    var body: some View {
+        WelcomeView(state: controller.panelState, claude: controller.claude, actions: controller.panelActions(),
+                    signIn: controller.signIn, checkClaude: controller.checkClaude, finish: finish)
+            .onAppear(perform: controller.refresh)
+    }
+}
+
+private extension PocketController {
+    func panelActions(openSettings: @escaping @MainActor () -> Void = {}) -> PanelActions {
+        PanelActions(
+            setOn: { $0 ? self.turnOn() : self.turnOff() },
+            finishSetup: openSetup,
+            restoreSleep: restoreNormalSleep,
+            chooseFolder: chooseFolder,
             openSettings: openSettings,
             quit: { NSApp.terminate(nil) }
-        ))
-        .onAppear(perform: controller.refresh)
+        )
     }
 }
 
 private struct ControllerSettings: View {
     @ObservedObject var controller: PocketController
+    var showWelcome: @MainActor () -> Void
 
     var body: some View {
         SettingsView(minimumBattery: $controller.minimumBattery, showsWindowAtStart: $controller.showsWindowAtStart,
                      folderName: controller.folderName, canChooseFolder: !controller.isOn && !controller.isBusy,
                      chooseFolder: controller.chooseFolder,
-                     opensAtLogin: LoginItem.isOn, setOpensAtLogin: LoginItem.set)
+                     opensAtLogin: LoginItem.isOn, setOpensAtLogin: LoginItem.set, showWelcome: showWelcome)
     }
 }

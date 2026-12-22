@@ -8,6 +8,7 @@ struct SettingsView: View {
     var chooseFolder: @MainActor () -> Void = {}
     @State var opensAtLogin: Bool
     var setOpensAtLogin: @MainActor (Bool) -> String? = { _ in nil }
+    var showWelcome: @MainActor () -> Void = {}
     @State private var loginProblem: String?
 
     var body: some View {
@@ -38,6 +39,14 @@ struct SettingsView: View {
                 Toggle(isOn: $showsWindowAtStart) {
                     Text("Show the window when it opens")
                     Text("When this is off, click the laptop in the menu bar.")
+                }
+            }
+            Section {
+                LabeledContent {
+                    Button("Show", action: showWelcome)
+                } label: {
+                    Text("Welcome")
+                    Text("The setup steps from the first time you opened Pocket Claude.")
                 }
             }
         }

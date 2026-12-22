@@ -72,6 +72,32 @@ enum SleepRule {
     }
 }
 
+/// What Terminal runs when Claude has to ask you something itself.
+enum SetupScript {
+    private static let start = """
+        #!/bin/zsh -l
+        export PATH="/opt/homebrew/bin:$HOME/.local/bin:/usr/local/bin:$PATH"
+
+        """
+
+    static let signIn = start + """
+        claude auth login && echo "You are signed in. Close this window and go back to Pocket Claude."
+
+        """
+
+    /// Signs in if needed, then lets Claude ask about this folder and your phone.
+    static func connect(folder: String) -> String {
+        let quotedFolder = "'" + folder.replacingOccurrences(of: "'", with: "'\\''") + "'"
+        return start + """
+            cd \(quotedFolder) || exit 1
+            claude auth status >/dev/null 2>&1 || claude auth login
+            echo "Answer y to the questions below. When Claude says it is ready, press Ctrl+C and close this window."
+            claude remote-control
+
+            """
+    }
+}
+
 /// Keeps the last part of a process's output. Safe to use from any thread.
 final class OutputTail: @unchecked Sendable {
     private let lock = NSLock()

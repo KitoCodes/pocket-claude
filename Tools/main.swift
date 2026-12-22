@@ -64,7 +64,22 @@ for dark in [false, true] {
     try png(settings, scale: 2, dark: dark, to: folder.appendingPathComponent("settings-\(dark ? "dark" : "light").png"))
 }
 try png(BannerView(), scale: 2, to: folder.appendingPathComponent("banner.png"))
+for scale in [1, 2] { try png(DiskImageView(), scale: CGFloat(scale), to: folder.appendingPathComponent("disk-image@\(scale)x.png")) }
 try png(GlyphSheet(), scale: 6, to: folder.appendingPathComponent("menu-bar.png"))
+var new = off; new.hasFolder = false; new.folderName = "Choose…"
+let welcomes: [(String, Int, PanelState, ClaudeCode)] = [
+    ("1", 0, new, .checking), ("2-checking", 1, new, .checking), ("2-missing", 1, new, .missing), ("2-signed-out", 1, new, .signedOut),
+    ("2", 1, new, .ready), ("3-no-folder", 2, new, .ready), ("3", 2, off, .ready), ("4", 3, off, .ready), ("4-ready", 3, on(.connected), .ready),
+    ("4-setup", 3, on(.needsSetup("Press the button, then type y and press Enter.")), .ready), ("4-low-battery", 3, stopped, .ready), ("5", 4, off, .ready),
+]
+for (name, step, state, claude) in welcomes {
+    for dark in [false, true] {
+        let welcome = WelcomeView(state: state, claude: claude, step: step)
+            .background(Color(nsColor: .windowBackgroundColor))
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        try png(welcome, scale: 2, dark: dark, to: folder.appendingPathComponent("welcome-\(name)-\(dark ? "dark" : "light").png"))
+    }
+}
 let iconset = folder.appendingPathComponent("AppIcon.iconset")
 try FileManager.default.createDirectory(at: iconset, withIntermediateDirectories: true)
 for points in [16, 32, 128, 256, 512] {
