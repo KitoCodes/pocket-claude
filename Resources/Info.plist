@@ -9,7 +9,6 @@
 <key>CFBundleShortVersionString</key><string>1.0</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
-<key>LSUIElement</key><true/>
 <key>NSDesktopFolderUsageDescription</key><string>Claude works in your chosen folder when you use it from your phone.</string>
 <key>NSDocumentsFolderUsageDescription</key><string>Claude works in your chosen folder when you use it from your phone.</string>
 <key>NSDownloadsFolderUsageDescription</key><string>Claude works in your chosen folder when you use it from your phone.</string>

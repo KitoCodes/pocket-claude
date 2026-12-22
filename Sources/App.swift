@@ -31,6 +31,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
 
+    /// Quitting turns everything off, so closing the window must not quit.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
     /// The same panel in a normal window, because the notch can hide menu bar icons.
     private func showWindow() {
         let window = window ?? makeWindow()
