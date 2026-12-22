@@ -73,8 +73,8 @@ private struct MenuBarIcon: View {
     @ObservedObject var controller: PocketController
 
     var body: some View {
-        Image(systemName: controller.isOn ? "iphone.radiowaves.left.and.right" : "iphone.slash")
-            .accessibilityLabel(controller.isOn ? "Pocket Claude is on" : "Pocket Claude is off")
+        Image(nsImage: MenuBarGlyph.image(MenuBarGlyph.look(for: controller.panelState.mood)))
+            .accessibilityLabel("Pocket Claude: \(controller.panelState.headline)")
     }
 }
 

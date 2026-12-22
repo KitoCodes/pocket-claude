@@ -1,12 +1,30 @@
-# Pocket Claude
+<p align="center">
+  <img src="docs/banner.png" width="820" alt="Pocket Claude. Your Mac stays awake in your bag. Claude answers on your phone.">
+</p>
 
-Use Claude Code on your Mac from your phone, even when the Mac is closed in your bag.
+<p align="center">
+  One switch in your Mac's menu bar. Flip it, close the lid, and use Claude Code from your phone.
+</p>
 
-It is one switch in the Mac menu bar.
+<p align="center">
+  <a href="#install">Install</a> &nbsp;·&nbsp;
+  <a href="#first-time">First time</a> &nbsp;·&nbsp;
+  <a href="#every-day">Every day</a> &nbsp;·&nbsp;
+  <a href="#good-to-know">Good to know</a>
+</p>
 
-| Off | Needs you | Ready |
-| --- | --- | --- |
-| ![Asleep](docs/off-light.png) | ![Needs help](docs/setup-light.png) | ![Ready](docs/ready-light.png) |
+<table align="center">
+  <tr>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/off-dark.png"><img src="docs/off-light.png" width="230" alt="The panel when off: a sleeping laptop"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/setup-dark.png"><img src="docs/setup-light.png" width="230" alt="The panel asking for help: a worried laptop"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ready-dark.png"><img src="docs/ready-light.png" width="230" alt="The panel when ready: a smiling laptop"></picture></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Asleep.</b> It's off.</td>
+    <td align="center"><b>Worried.</b> It needs you.</td>
+    <td align="center"><b>Smiling.</b> Close the lid.</td>
+  </tr>
+</table>
 
 ## How it works
 

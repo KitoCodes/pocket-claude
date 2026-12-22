@@ -23,13 +23,19 @@ let folder = URL(fileURLWithPath: CommandLine.arguments[1])
     try bitmap.representation(using: .png, properties: [:])!.write(to: url)
 }
 
-struct IconView: View {
+/// The menu bar icon in every state, on light and dark menu bars.
+struct GlyphSheet: View {
     var body: some View {
-        RoundedRectangle(cornerRadius: 186, style: .continuous)
-            .fill(LinearGradient(colors: [Color(white: 1), Color(red: 0.86, green: 0.93, blue: 0.90)], startPoint: .top, endPoint: .bottom))
-            .frame(width: 824, height: 824)
-            .overlay { LaptopView(mood: .ready).scaleEffect(4.9).offset(y: 18) }
-            .frame(width: 1024, height: 1024)
+        VStack(spacing: 0) {
+            ForEach([Color.white, Color.black], id: \.self) { bar in
+                HStack(spacing: 18) {
+                    ForEach(MenuBarGlyph.Look.allCases, id: \.self) { Image(nsImage: MenuBarGlyph.image($0)) }
+                }
+                .foregroundStyle(bar == .white ? .black : .white)
+                .padding(8)
+                .background(bar)
+            }
+        }
     }
 }
 
@@ -45,15 +51,19 @@ let states = [("off", off), ("connecting", on(.starting)), ("ready", on(.connect
 _ = NSApplication.shared
 for (name, state) in states {
     for dark in [false, true] {
-        let view = PanelView(state: state).background(Color(nsColor: .windowBackgroundColor))
+        let view = PanelView(state: state)
+            .background(Color(nsColor: .windowBackgroundColor))
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         try png(view, scale: 2, dark: dark, to: folder.appendingPathComponent("\(name)-\(dark ? "dark" : "light").png"))
     }
 }
+try png(BannerView(), scale: 2, to: folder.appendingPathComponent("banner.png"))
+try png(GlyphSheet(), scale: 6, to: folder.appendingPathComponent("menu-bar.png"))
 let iconset = folder.appendingPathComponent("AppIcon.iconset")
 try FileManager.default.createDirectory(at: iconset, withIntermediateDirectories: true)
 for points in [16, 32, 128, 256, 512] {
     for scale in [1, 2] {
         let name = "icon_\(points)x\(points)\(scale == 2 ? "@2x" : "").png"
-        try png(IconView(), scale: CGFloat(points * scale) / 1024, to: iconset.appendingPathComponent(name))
+        try png(AppIconView(small: points * scale <= 64), scale: CGFloat(points * scale) / 1024, to: iconset.appendingPathComponent(name))
     }
 }
