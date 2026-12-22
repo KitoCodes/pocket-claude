@@ -42,13 +42,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// The same panel in a normal window, because the notch can hide menu bar icons.
     private func showWindow() {
-        let window = window ?? makeWindow("Pocket Claude", ControllerPanel(controller: controller, openSettings: showSettings))
+        let window = window ?? PanelWindow(title: "Pocket Claude", content: ControllerPanel(controller: controller, openSettings: showSettings))
         self.window = window
         show(window)
     }
 
     func showSettings() {
-        let window = settingsWindow ?? makeWindow("Pocket Claude Settings", ControllerSettings(controller: controller))
+        let window = settingsWindow ?? PanelWindow(title: "Pocket Claude Settings", content: ControllerSettings(controller: controller))
         settingsWindow = window
         show(window)
     }
@@ -56,17 +56,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func show(_ window: NSWindow) {
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
-    }
-
-    private func makeWindow(_ title: String, _ content: some View) -> NSWindow {
-        let panel = NSHostingController(rootView: content)
-        let window = NSWindow(contentViewController: panel)
-        window.title = title
-        window.styleMask = [.titled, .closable]
-        window.isReleasedWhenClosed = false
-        window.setContentSize(panel.view.fittingSize) // it needs its real size to be centred
-        window.center()
-        return window
     }
 
     /// `pocketclaude://off` is how Claude turns this off when asked from the phone.
