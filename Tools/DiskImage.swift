@@ -20,7 +20,8 @@ struct DiskImageView: View {
             Image(systemName: "arrow.right")
                 .font(.system(size: 44, weight: .bold)).foregroundStyle(Color(red: 0.25, green: 0.42, blue: 0.72))
                 .position(x: 300, y: 208)
+            FirstOpenNote().foregroundStyle(Color(red: 1, green: 0.97, blue: 0.91)).position(x: 300, y: 388)
         }
-        .frame(width: 600, height: 400)
+        .frame(width: 600, height: 440)
     }
 }
