@@ -6,11 +6,16 @@ struct PocketClaudeApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            ControllerPanel(controller: delegate.controller)
+            ControllerPanel(controller: delegate.controller, openSettings: delegate.showSettings)
         } label: {
             MenuBarIcon(controller: delegate.controller)
         }
         .menuBarExtraStyle(.window)
+        .commands {
+            CommandGroup(replacing: .appSettings) {
+                Button("Settings…") { delegate.showSettings() }.keyboardShortcut(",")
+            }
+        }
     }
 }
 
@@ -18,12 +23,13 @@ struct PocketClaudeApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let controller = PocketController()
     private var window: NSWindow?
+    private var settingsWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // A second copy would fight over the same sleep setting.
         let copies = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
         if copies.count > 1 { exit(0) }
-        showWindow()
+        if controller.showsWindowAtStart { showWindow() }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -36,16 +42,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// The same panel in a normal window, because the notch can hide menu bar icons.
     private func showWindow() {
-        let window = window ?? makeWindow()
+        let window = window ?? makeWindow("Pocket Claude", ControllerPanel(controller: controller, openSettings: showSettings))
         self.window = window
+        show(window)
+    }
+
+    func showSettings() {
+        let window = settingsWindow ?? makeWindow("Pocket Claude Settings", ControllerSettings(controller: controller))
+        settingsWindow = window
+        show(window)
+    }
+
+    private func show(_ window: NSWindow) {
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
     }
 
-    private func makeWindow() -> NSWindow {
-        let panel = NSHostingController(rootView: ControllerPanel(controller: controller))
+    private func makeWindow(_ title: String, _ content: some View) -> NSWindow {
+        let panel = NSHostingController(rootView: content)
         let window = NSWindow(contentViewController: panel)
-        window.title = "Pocket Claude"
+        window.title = title
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.setContentSize(panel.view.fittingSize) // it needs its real size to be centred
@@ -83,6 +99,7 @@ private struct MenuBarIcon: View {
 
 private struct ControllerPanel: View {
     @ObservedObject var controller: PocketController
+    var openSettings: @MainActor () -> Void
 
     var body: some View {
         PanelView(state: controller.panelState, actions: PanelActions(
@@ -90,8 +107,20 @@ private struct ControllerPanel: View {
             finishSetup: controller.openSetup,
             restoreSleep: controller.restoreNormalSleep,
             chooseFolder: controller.chooseFolder,
+            openSettings: openSettings,
             quit: { NSApp.terminate(nil) }
         ))
         .onAppear(perform: controller.refresh)
+    }
+}
+
+private struct ControllerSettings: View {
+    @ObservedObject var controller: PocketController
+
+    var body: some View {
+        SettingsView(minimumBattery: $controller.minimumBattery, showsWindowAtStart: $controller.showsWindowAtStart,
+                     folderName: controller.folderName, canChooseFolder: !controller.isOn && !controller.isBusy,
+                     chooseFolder: controller.chooseFolder,
+                     opensAtLogin: LoginItem.isOn, setOpensAtLogin: LoginItem.set)
     }
 }

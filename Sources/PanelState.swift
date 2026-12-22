@@ -6,6 +6,7 @@ struct PanelState: Equatable {
     var sleepDisabled = false
     var batteryPercent: Int?
     var onBattery = false
+    var minimumBattery = Safety.defaultMinimumBattery
     var folderName = ""
     var notice: String?
 

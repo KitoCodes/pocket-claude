@@ -28,7 +28,7 @@ within two seconds: "Is it on?" and "Can I close the lid?"
 </requirements>
 
 <scope>
-Change only the view files. Add no dependencies and no settings screen.
+Change only the view files. Add no dependencies. Anything that is not needed every day belongs in Settings.
 </scope>
 
 <done>

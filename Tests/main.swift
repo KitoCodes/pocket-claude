@@ -29,6 +29,8 @@ func power(_ percent: Int?, battery: Bool = true, lid: Bool = true, _ heat: Proc
 }
 check("runs at 16%", Safety.reasonToStop(power(16)) == nil)
 check("stops at 15%", Safety.reasonToStop(power(15)) != nil)
+check("your own battery limit", Safety.reasonToStop(power(30), minimumBattery: 30)?.contains("above 30%") == true && Safety.reasonToStop(power(31), minimumBattery: 30) == nil)
+check("a broken saved limit can't switch it off", [0, -1, 99].allSatisfy { Safety.minimumBattery(saved: $0) == 15 } && Safety.minimumBattery(saved: 20) == 20)
 check("low but plugged in is fine", Safety.reasonToStop(power(5, battery: false)) == nil)
 check("no battery is fine", Safety.reasonToStop(power(nil, battery: false)) == nil)
 check("stops when hot and closed", Safety.reasonToStop(power(80, .serious)) != nil && Safety.reasonToStop(power(80, .critical)) != nil)

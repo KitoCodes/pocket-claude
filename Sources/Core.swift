@@ -26,11 +26,15 @@ struct PowerReading: Equatable {
 }
 
 enum Safety {
-    static let minimumBattery = 15
+    static let defaultMinimumBattery = 15
+    static let batteryChoices = [10, 15, 20, 30, 50]
+
+    /// A saved value that isn't one of the choices could switch the protection off, so ignore it.
+    static func minimumBattery(saved: Int) -> Int { batteryChoices.contains(saved) ? saved : defaultMinimumBattery }
 
     /// Why Pocket Claude must not keep the Mac awake right now, or nil if it is safe.
     /// Heat only counts with the lid closed: an open Mac on a desk can cool itself.
-    static func reasonToStop(_ power: PowerReading) -> String? {
+    static func reasonToStop(_ power: PowerReading, minimumBattery: Int = defaultMinimumBattery) -> String? {
         if power.onBattery, let percent = power.batteryPercent, percent <= minimumBattery {
             return "Battery is at \(percent)%. Charge above \(minimumBattery)% or plug in."
         }

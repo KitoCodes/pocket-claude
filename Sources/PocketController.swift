@@ -9,7 +9,17 @@ final class PocketController: ObservableObject {
     @Published private(set) var sleepDisabled = Mac.sleepDisabled
     @Published private(set) var power = Mac.readPower()
     @Published private(set) var notice: String?
-    @Published private(set) var folder: URL
+    /// nil until you pick one. Claude can change files in it, so it must be your choice.
+    @Published private(set) var folder: URL?
+    @Published var minimumBattery = Safety.minimumBattery(saved: UserDefaults.standard.integer(forKey: "minimumBattery")) {
+        didSet {
+            UserDefaults.standard.set(minimumBattery, forKey: "minimumBattery")
+            checkPower()
+        }
+    }
+    @Published var showsWindowAtStart = UserDefaults.standard.object(forKey: "showsWindowAtStart") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showsWindowAtStart, forKey: "showsWindowAtStart") }
+    }
 
     private static let folderKey = "folder"
     private let support: URL
@@ -24,9 +34,7 @@ final class PocketController: ObservableObject {
         support = files.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Pocket Claude")
         try? files.createDirectory(at: support, withIntermediateDirectories: true)
-        let saved = UserDefaults.standard.string(forKey: Self.folderKey)
-        folder = saved.map { URL(fileURLWithPath: $0) }
-            ?? files.homeDirectoryForCurrentUser.appendingPathComponent("Desktop/OS")
+        folder = UserDefaults.standard.string(forKey: Self.folderKey).map { URL(fileURLWithPath: $0) }
         monitor = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.checkPower() }
         }
@@ -35,12 +43,18 @@ final class PocketController: ObservableObject {
     var panelState: PanelState {
         PanelState(isOn: isOn, isBusy: isBusy, remote: remote, sleepDisabled: sleepDisabled,
                    batteryPercent: power.batteryPercent, onBattery: power.onBattery,
-                   folderName: folder.lastPathComponent, notice: notice)
+                   minimumBattery: minimumBattery, folderName: folderName, notice: notice)
     }
+
+    var folderName: String { folder?.lastPathComponent ?? "Choose…" }
 
     // MARK: Actions
 
-    func turnOn() { enqueue { await self.performOn() } }
+    func turnOn() {
+        if folder == nil { chooseFolder() }
+        guard folder != nil else { return }
+        enqueue { await self.performOn() }
+    }
     func turnOff(reason: String? = nil) { enqueue { await self.performOff(reason: reason) } }
 
     func turnOffAndWait() async {
@@ -71,6 +85,7 @@ final class PocketController: ObservableObject {
 
     /// Opens Terminal at Claude's own questions. Those answers have to come from the user.
     func openSetup() {
+        guard let folder else { return }
         let script = support.appendingPathComponent("Setup.command")
         let quotedFolder = "'" + folder.path.replacingOccurrences(of: "'", with: "'\\''") + "'"
         let text = """
@@ -107,7 +122,8 @@ final class PocketController: ObservableObject {
     private func performOn() async {
         guard !isOn else { return }
         refresh()
-        if let reason = Safety.reasonToStop(power) { notice = reason; return }
+        guard let folder else { return }
+        if let reason = Safety.reasonToStop(power, minimumBattery: minimumBattery) { notice = reason; return }
         guard FileManager.default.fileExists(atPath: folder.path) else {
             notice = "The folder \(folder.lastPathComponent) is missing. Choose another."
             return
@@ -171,7 +187,7 @@ final class PocketController: ObservableObject {
 
     private func checkPower() {
         refresh()
-        guard isOn, !isBusy, let reason = Safety.reasonToStop(power) else { return }
+        guard isOn, !isBusy, let reason = Safety.reasonToStop(power, minimumBattery: minimumBattery) else { return }
         turnOff(reason: "Turned off automatically. \(reason)")
     }
 }

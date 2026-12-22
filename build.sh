@@ -11,7 +11,9 @@ mkdir -p build
 # build. The macOS 26 SDK matches Swift 6.2 and 6.3, so prefer it when it's there.
 sdks=(/Library/Developer/CommandLineTools/SDKs/MacOSX26*.sdk(Nn))
 if (( $#sdks )); then export SDKROOT=$sdks[-1]; fi
-flags=(-swift-version 6 -warnings-as-errors -target "$(uname -m)-apple-macosx14.0")
+flags=(-swift-version 6 -target "$(uname -m)-apple-macosx14.0")
+# Other Swift versions may warn about other things, which must not stop anyone from installing.
+if [[ "${1:-}" != install ]]; then flags+=(-warnings-as-errors); fi
 
 if [[ "${1:-}" == test ]]; then
     swiftc $flags Sources/Core.swift Sources/Mac.swift Sources/RemoteControl.swift Sources/PanelState.swift Tests/main.swift -o build/tests
@@ -23,7 +25,7 @@ if [[ "${1:-}" == test ]]; then
 fi
 
 if [[ "${1:-}" == pictures ]]; then
-    swiftc $flags Sources/{Core,Mac,RemoteControl,PanelState,LaptopView,WaitingDots,PanelView,MenuBarGlyph}.swift Tools/*.swift -o build/pictures
+    swiftc $flags Sources/{Core,Mac,RemoteControl,PanelState,LaptopView,WaitingDots,PanelView,SettingsView,MenuBarGlyph}.swift Tools/*.swift -o build/pictures
     build/pictures build
     iconutil -c icns build/AppIcon.iconset -o Resources/AppIcon.icns
     exit

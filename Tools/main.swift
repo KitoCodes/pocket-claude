@@ -39,7 +39,7 @@ struct GlyphSheet: View {
     }
 }
 
-let base = PanelState(sleepDisabled: true, batteryPercent: 87, onBattery: true, folderName: "OS")
+let base = PanelState(sleepDisabled: true, batteryPercent: 87, onBattery: true, folderName: "Projects")
 func on(_ remote: RemoteControl.State) -> PanelState { var s = base; s.isOn = true; s.remote = remote; return s }
 var off = base; off.sleepDisabled = false
 var stopped = off; stopped.batteryPercent = 15
@@ -56,6 +56,12 @@ for (name, state) in states {
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         try png(view, scale: 2, dark: dark, to: folder.appendingPathComponent("\(name)-\(dark ? "dark" : "light").png"))
     }
+}
+for dark in [false, true] {
+    let settings = SettingsView(minimumBattery: .constant(15), showsWindowAtStart: .constant(true), folderName: "Projects", opensAtLogin: false)
+        .background(Color(nsColor: .windowBackgroundColor))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    try png(settings, scale: 2, dark: dark, to: folder.appendingPathComponent("settings-\(dark ? "dark" : "light").png"))
 }
 try png(BannerView(), scale: 2, to: folder.appendingPathComponent("banner.png"))
 try png(GlyphSheet(), scale: 6, to: folder.appendingPathComponent("menu-bar.png"))

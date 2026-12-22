@@ -5,6 +5,7 @@ struct PanelActions {
     var finishSetup: @MainActor () -> Void = {}
     var restoreSleep: @MainActor () -> Void = {}
     var chooseFolder: @MainActor () -> Void = {}
+    var openSettings: @MainActor () -> Void = {}
     var quit: @MainActor () -> Void = {}
 }
 
@@ -66,11 +67,14 @@ struct PanelView: View {
             }
 
             HStack {
-                Text("I turn off by myself at \(Safety.minimumBattery)% battery, or if I get too hot in your bag.")
+                Text("I turn off by myself at \(state.minimumBattery)% battery, or if I get too hot in your bag.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 12)
+                Button(action: actions.openSettings) { Image(systemName: "gearshape") }
+                    .help("Settings")
+                    .accessibilityLabel("Settings")
                 Button("Quit", action: actions.quit)
             }
         }
