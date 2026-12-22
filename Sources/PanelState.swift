@@ -17,7 +17,7 @@ struct PanelState: Equatable {
         guard isOn else { return sleepDisabled ? .needsHelp : .asleep }
         guard sleepDisabled else { return .needsHelp }
         switch remote {
-        case .connected: return .ready
+        case .connected, .servedByClaudeApp: return .ready
         case .needsSetup: return .needsHelp
         case .stopped, .starting, .retrying: return .waking
         }
@@ -28,7 +28,7 @@ struct PanelState: Equatable {
         guard isOn else { return sleepDisabled ? "I can't fall asleep" : "Fast asleep" }
         guard sleepDisabled else { return "I might doze off" }
         switch remote {
-        case .connected: return "Ready for your bag"
+        case .connected, .servedByClaudeApp: return "Ready for your bag"
         case .needsSetup: return "I need your help"
         case .stopped, .starting: return "Getting ready…"
         case .retrying: return "Trying again…"
@@ -45,6 +45,7 @@ struct PanelState: Equatable {
         guard sleepDisabled else { return "Something let your Mac sleep again. Turn me off and on." }
         switch remote {
         case .connected: return "You can close the lid. On your phone, open Claude, then Code."
+        case .servedByClaudeApp: return "You can close the lid. The Claude app on this Mac is answering your phone. Keep it open."
         case .needsSetup(let step): return step
         case .stopped, .starting: return "Keep the lid open until I say I'm ready."
         case .retrying(let reason): return "\(reason) I'll keep trying."

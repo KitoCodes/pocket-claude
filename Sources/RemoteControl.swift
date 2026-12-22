@@ -7,6 +7,9 @@ import Foundation
 final class RemoteControl {
     enum State: Equatable {
         case stopped, starting, connected
+        /// The Claude desktop app already answers the phone for this folder. We keep
+        /// checking, so we take over if it stops.
+        case servedByClaudeApp
         case needsSetup(String)
         case retrying(String)
     }
@@ -56,7 +59,7 @@ final class RemoteControl {
         state = .stopped
     }
 
-    /// Returns once Claude exits. The result says whether it had connected.
+    /// Returns once Claude exits. The result says whether the phone had a connection.
     private func runOnce(in folder: URL) async -> Bool {
         guard let claude = findClaude() else {
             state = .retrying("Claude Code isn't installed, or is updating.")
@@ -88,6 +91,7 @@ final class RemoteControl {
 
         while process.isRunning {
             if output.signal == .connected { state = .connected }
+            if output.signal == .servedByClaudeApp { state = .servedByClaudeApp }
             // Not Task.sleep: that returns at once after cancellation and would spin here.
             await withCheckedContinuation { done in
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { done.resume() }
@@ -100,8 +104,9 @@ final class RemoteControl {
         case .needsTrust: state = .needsSetup("Press the button, then type y to trust this folder.")
         case .needsLogin: state = .needsSetup("Press the button, then sign in to Claude.")
         case .connected: state = .retrying("Connection dropped.")
+        case .servedByClaudeApp: state = .servedByClaudeApp
         case nil: state = .retrying(output.lastLine ?? "Claude stopped without a message.")
         }
-        return output.signal == .connected
+        return output.signal == .connected || output.signal == .servedByClaudeApp
     }
 }

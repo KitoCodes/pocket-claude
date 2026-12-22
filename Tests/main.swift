@@ -11,6 +11,9 @@ check("consent question", RemoteSignal.detect(in: "visit claude.ai/code in a bro
 check("untrusted folder", RemoteSignal.detect(in: "Error: Workspace not trusted.") == .needsTrust)
 check("signed out", RemoteSignal.detect(in: "You must be logged in to use Remote Control.") == .needsLogin)
 check("connected", RemoteSignal.detect(in: "Continue at https://claude.ai/code/session_1") == .connected)
+let served = "Error: This folder is already served by the Claude app on this device. Turn Remote Control off for it there first."
+check("Claude app already serving", RemoteSignal.detect(in: served) == .servedByClaudeApp)
+check("another terminal serving is not the same", RemoteSignal.detect(in: "This folder is already served by another Claude Code on this device. Stop it first.") == nil)
 check("unknown output", RemoteSignal.detect(in: "starting") == nil)
 
 let tail = OutputTail()
@@ -37,6 +40,8 @@ check("retry delays", [0, 1, 2, 3, 4, 5, 99].map(Retry.delay) == [5, 5, 10, 20, 
 // What the panel promises
 let ready = PanelState(isOn: true, remote: .connected, sleepDisabled: true)
 check("says the lid can close when ready", ready.mood == .ready && ready.advice.contains("You can close the lid"))
+let shared = PanelState(isOn: true, remote: .servedByClaudeApp, sleepDisabled: true)
+check("ready when the Claude app serves", shared.mood == .ready && shared.fix == nil && shared.advice.contains("Claude app"))
 let notReady: [PanelState] = [
     PanelState(), PanelState(sleepDisabled: true), PanelState(isOn: true, isBusy: true, remote: .connected, sleepDisabled: true),
     PanelState(isOn: true, remote: .connected), PanelState(isOn: true, remote: .starting, sleepDisabled: true),
@@ -75,10 +80,13 @@ async let steadyRun = supervise("echo https://claude.ai/code/x; exec sleep 30", 
 async let droppedRun = supervise("echo https://claude.ai/code/x; sleep 1", seconds: 8)
 async let consentRun = supervise("echo 'Enable Remote Control? (y/n)'; exit 1", seconds: 7)
 async let stubbornRun = supervise("trap '' TERM; echo https://claude.ai/code/x; while :; do sleep 1; done", seconds: 2)
-let (steady, dropped, consent, stubborn) = await (steadyRun, droppedRun, consentRun, stubbornRun)
+// The Claude app serves at first, then quits.
+async let takeoverRun = supervise("if [ $(wc -l < runs) -lt 2 ]; then echo '\(served)'; sleep 1; exit 1; fi; echo https://claude.ai/code/x; exec sleep 30", seconds: 9)
+let (steady, dropped, consent, stubborn, takeover) = await (steadyRun, droppedRun, consentRun, stubbornRun, takeoverRun)
 check("connects, then stops", steady.states == [.starting, .connected, .stopped])
 check("stopping ends the process", steady.pid.map { kill($0, 0) != 0 } == true)
 check("reconnects after a drop", dropped.runs == 2 && dropped.states.contains(.retrying("Connection dropped.")))
+check("takes over when the Claude app stops", takeover.states == [.starting, .servedByClaudeApp, .connected, .stopped])
 check("asks for setup and keeps checking", consent.runs == 2 && consent.states.contains(.needsSetup("Press the button, then type y and press Enter.")))
 check("force-stops a stuck process", stubborn.stopTime < 8 && stubborn.pid.map { kill($0, 0) != 0 } == true)
 

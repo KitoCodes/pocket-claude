@@ -44,7 +44,7 @@ func on(_ remote: RemoteControl.State) -> PanelState { var s = base; s.isOn = tr
 var off = base; off.sleepDisabled = false
 var stopped = off; stopped.batteryPercent = 15
 stopped.notice = "Turned off automatically. Battery is at 15%. Charge above 15% or plug in."
-let states = [("off", off), ("connecting", on(.starting)), ("ready", on(.connected)),
+let states = [("off", off), ("connecting", on(.starting)), ("ready", on(.connected)), ("ready-claude-app", on(.servedByClaudeApp)),
               ("setup", on(.needsSetup("Press the button, then type y and press Enter."))),
               ("retrying", on(.retrying("Connection dropped."))), ("cant-sleep", base), ("low-battery", stopped)]
 

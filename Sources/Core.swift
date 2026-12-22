@@ -2,7 +2,7 @@ import Foundation
 
 /// What Claude's Remote Control output tells us about its state.
 enum RemoteSignal: Equatable {
-    case connected, needsConsent, needsTrust, needsLogin
+    case connected, servedByClaudeApp, needsConsent, needsTrust, needsLogin
 
     static func detect(in output: String) -> RemoteSignal? {
         if output.contains("Enable Remote Control?") { return .needsConsent }
@@ -11,6 +11,7 @@ enum RemoteSignal: Equatable {
             || output.contains("requires a full-scope login") {
             return .needsLogin
         }
+        if output.contains("already served by the Claude app") { return .servedByClaudeApp }
         if output.contains("https://claude.ai/code") { return .connected }
         return nil
     }
