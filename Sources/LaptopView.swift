@@ -3,6 +3,8 @@ import SwiftUI
 /// The laptop character: eyes closed when asleep, open when awake.
 struct LaptopView: View {
     var mood: PanelState.Mood
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var arrivals = 0 // how many times it has become ready
 
     static func colors(for mood: PanelState.Mood) -> [Color] {
         switch mood {
@@ -29,12 +31,22 @@ struct LaptopView: View {
                 .frame(width: 132, height: 9)
         }
         .overlay(alignment: .topTrailing) { badge.offset(x: 4, y: -12) }
+        // One small hop when it's safe to close the lid.
+        .keyframeAnimator(initialValue: 1.0, trigger: arrivals) { laptop, scale in
+            laptop.scaleEffect(scale, anchor: .bottom)
+        } keyframes: { _ in
+            CubicKeyframe(1.05, duration: 0.12)
+            SpringKeyframe(1, duration: 0.45, spring: Spring(response: 0.35, dampingRatio: 0.7))
+        }
+        .onChange(of: mood) { _, new in
+            if new == .ready, !reduceMotion { arrivals += 1 }
+        }
         .accessibilityHidden(true) // the headline says the same thing in words
     }
 
     private var face: some View {
         VStack(spacing: 7) {
-            HStack(spacing: 26) { eye; eye }
+            HStack(spacing: 22) { eye; eye }
             Group {
                 switch mood {
                 case .asleep: Capsule().frame(width: 9, height: 3)
@@ -50,23 +62,25 @@ struct LaptopView: View {
 
     @ViewBuilder private var eye: some View {
         if mood == .asleep {
-            Curve(up: false).stroke(style: line).frame(width: 13, height: 5).frame(height: 13)
+            Curve(up: false).stroke(style: line).frame(width: 13, height: 5).frame(width: 13, height: 13)
+                .transition(.opacity.animation(.easeOut(duration: 0.1)))
         } else {
-            Capsule().frame(width: 9, height: 13)
+            Capsule().frame(width: 9, height: 13).frame(width: 13)
+                .transition(EyeOpening(reduceMotion: reduceMotion).animation(.easeOut(duration: 0.2)))
         }
     }
 
     @ViewBuilder private var badge: some View {
         switch mood {
-        case .asleep: symbol("zzz")
-        case .waking: symbol("ellipsis")
-        case .ready: symbol("antenna.radiowaves.left.and.right")
-        case .needsHelp: symbol("exclamationmark")
+        case .asleep: badge(Image(systemName: "zzz"))
+        case .waking: badge(WaitingDots())
+        case .ready: badge(Image(systemName: "antenna.radiowaves.left.and.right"))
+        case .needsHelp: badge(Image(systemName: "exclamationmark"))
         }
     }
 
-    private func symbol(_ name: String) -> some View {
-        Image(systemName: name)
+    private func badge(_ content: some View) -> some View {
+        content
             .font(.system(size: 13, weight: .bold))
             .foregroundStyle(.white)
             .frame(width: 28, height: 28)
@@ -75,6 +89,17 @@ struct LaptopView: View {
     }
 
     private var line: StrokeStyle { StrokeStyle(lineWidth: 3, lineCap: .round) }
+}
+
+/// Eyelids: the eye grows from a 3-point slit to its full 13 points.
+private struct EyeOpening: Transition {
+    var reduceMotion: Bool
+
+    func body(content: Content, phase: TransitionPhase) -> some View {
+        content
+            .scaleEffect(y: phase.isIdentity || reduceMotion ? 1 : 3 / 13)
+            .opacity(phase.isIdentity ? 1 : 0)
+    }
 }
 
 /// A simple arc: a smile, or a frown when `up` is true.

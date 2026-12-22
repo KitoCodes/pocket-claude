@@ -22,7 +22,9 @@ within two seconds: "Is it on?" and "Can I close the lid?"
 - When something needs the owner, show one button that fixes it.
 - Never rely on colour alone: the face, the headline and the icon change too.
 - Use the system font, system controls, light and dark mode, and VoiceOver labels.
-- Move only when the state changes. Respect Reduce Motion.
+- Move only when the state changes. The waiting dots are the one exception.
+- Nothing may keep moving when the panel is closed. It would heat the Mac in the bag.
+- Respect Reduce Motion: fades only, no hop, still dots.
 </requirements>
 
 <scope>

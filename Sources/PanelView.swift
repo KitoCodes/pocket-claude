@@ -26,6 +26,8 @@ struct PanelView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            .contentTransition(.opacity)
+            .animation(.easeOut(duration: 0.15), value: [state.headline, state.advice])
             .accessibilityElement(children: .combine)
 
             if let notice = state.notice {
@@ -34,6 +36,7 @@ struct PanelView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(10)
                     .background(.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .transition(.opacity.combined(with: .scale(scale: reduceMotion ? 1 : 0.97)).animation(.easeOut(duration: 0.2)))
             }
 
             fixButton
@@ -74,6 +77,7 @@ struct PanelView: View {
         .padding(16)
         .frame(width: 320)
         .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 1), value: state.mood)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: state.notice)
     }
 
     @ViewBuilder private var fixButton: some View {

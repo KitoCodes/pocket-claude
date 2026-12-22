@@ -23,7 +23,7 @@ if [[ "${1:-}" == test ]]; then
 fi
 
 if [[ "${1:-}" == pictures ]]; then
-    swiftc $flags Sources/{Core,Mac,RemoteControl,PanelState,LaptopView,PanelView,MenuBarGlyph}.swift Tools/*.swift -o build/pictures
+    swiftc $flags Sources/{Core,Mac,RemoteControl,PanelState,LaptopView,WaitingDots,PanelView,MenuBarGlyph}.swift Tools/*.swift -o build/pictures
     build/pictures build
     iconutil -c icns build/AppIcon.iconset -o Resources/AppIcon.icns
     exit
