@@ -2,7 +2,32 @@
 
 This page takes you from the download to using Pocket Claude every day. Go from top to bottom the first time. After each step, it says what you should see.
 
-[What you need](#what-you-need) · [Download](#1-download) · [Open it](#2-open-it-the-first-time) · [Set it up](#3-set-it-up) · [Try it](#4-try-it-at-your-desk-first) · [Every day](#every-day) · [If something goes wrong](#if-something-goes-wrong)
+[Let Claude do it](#let-claude-do-it) · [What you need](#what-you-need) · [Download](#1-download) · [Open it](#2-open-it-the-first-time) · [Set it up](#3-set-it-up) · [Try it](#4-try-it-at-your-desk-first) · [Every day](#every-day) · [If something goes wrong](#if-something-goes-wrong)
+
+## Let Claude do it
+
+Two ways to install: let Claude do it, or follow the steps below yourself. Both end the same.
+
+1. Open Claude Code on the computer you want the app on. In the Claude app, that's the **Code** tab. In a terminal, type `claude`.
+2. Copy this whole message, paste it in, and send it.
+
+```text
+Install Pocket Claude on this computer for me. It's a free app that lets me use Claude Code from my phone while my laptop is closed: https://github.com/KitoCodes/pocket-claude
+I'm new to this, so use short, simple words.
+
+1. Check if this is a MacBook with macOS 14 or later, or a laptop with Windows 10 or 11. If it's neither, stop and tell me.
+2. Read https://raw.githubusercontent.com/KitoCodes/pocket-claude/main/TUTORIAL.md so you know the steps for my computer.
+3. Tell me in one or two lines what you are about to do, and wait for my OK.
+4. Download the app only from https://github.com/KitoCodes/pocket-claude/releases/latest (Pocket-Claude.dmg for a Mac, Pocket-Claude.exe for Windows). If the file for my computer isn't there, stop and tell me.
+5. Put it where the tutorial says. If a copy is already on this computer, ask me before you replace it.
+6. Open it. If my computer stops it, don't work around that. Show me what to press, as the tutorial explains.
+7. Guide me through the setup, one step at a time. I choose the folder, flip the switch, answer the questions and type my password myself. Never ask me for my password.
+8. Help me do the test at my desk from the tutorial, and tell me about heat and battery before I put the laptop in a bag.
+
+Don't use administrator rights, change sleep or security settings yourself, or install anything else. If a step fails, stop and tell me what you saw.
+```
+
+Claude tells you its plan and waits for your OK. You still choose the folder, flip the switch and type your Mac's password yourself. Never give Claude your password.
 
 ## What you need
 

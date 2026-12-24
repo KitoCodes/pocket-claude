@@ -58,7 +58,7 @@ It works on macOS 14 or later, on Apple silicon and Intel Macs. You also need [C
 
 Your Mac stops Pocket Claude the first time, and that is expected.
 
-**[Follow the tutorial](TUTORIAL.md)**. It shows what to press, with pictures, and then walks you through the setup, a safe test and daily use.
+**[Let Claude install it for you](TUTORIAL.md#let-claude-do-it)**, or [follow the tutorial](TUTORIAL.md) yourself. It shows what to press, with pictures, and then walks you through the setup, a safe test and daily use.
 
 ## First time
 
