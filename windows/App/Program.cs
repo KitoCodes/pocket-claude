@@ -51,7 +51,9 @@ static class Program
     private static int RestoreAfterPowerCut()
     {
         if (SingleCopy.IsOpen) return 0; // the app does it itself
-        return PocketController.NewKeeper().Restore() ? 0 : 1;
+        if (!PocketController.NewKeeper().Restore()) return 1;
+        Traces.PromiseRestore(false);
+        return 0;
     }
 
     private static int PressControlC(int process)

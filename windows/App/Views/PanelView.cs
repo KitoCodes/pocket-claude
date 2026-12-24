@@ -42,7 +42,7 @@ sealed class PanelView : UserControl
         {
             Width = 340, Padding = new Thickness(18),
             Child = Make.Column(0, laptop, With(Make.Column(4, headline, advice), new Thickness(0, 14, 0, 0)), With(noticeCard, Gap), With(fixButton, Gap), With(phoneSwitch, Gap),
-                With(Detail("\uE8B7", "Claude works in", folder), Gap), With(batteryLine, new Thickness(0, 8, 0, 0)), With(Make.Line(null, promise, foot), Gap)),
+                With(Detail("\uED41", "Claude works in", folder), Gap), With(batteryLine, new Thickness(0, 8, 0, 0)), With(Make.Line(null, promise, foot), Gap)),
         };
     }
 
@@ -51,7 +51,7 @@ sealed class PanelView : UserControl
 
     private static Grid Detail(string symbol, string name, FrameworkElement value)
     {
-        var picture = Make.Symbol(symbol);
+        var picture = Make.Symbol(symbol, 18);
         picture.Width = 20;
         picture.Margin = new Thickness(0, 0, 10, 0);
         var line = Make.Line(picture, Make.Text(name), value);

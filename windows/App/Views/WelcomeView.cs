@@ -144,7 +144,7 @@ sealed class WelcomeView : UserControl
         if (state.HasFolder) choose.HorizontalAlignment = HorizontalAlignment.Center;
         return Make.Column(20, Title("Pick a folder", "From your phone, Claude works in here."),
             Rows(
-                Row(Make.Symbol("\uE8B7", 26, LaptopColors.Of(Mood.Waking).Bottom), state.HasFolder ? state.FolderName : "No folder yet",
+                Row(Make.Symbol("\uED41", 26, LaptopColors.Of(Mood.Waking).Bottom), state.HasFolder ? state.FolderName : "No folder yet",
                     state.IsOn ? "Turn the switch off to pick another one." : "You can change it later in Settings."),
                 Row(Make.Symbol("\uE7BA", 26, LaptopColors.Of(Mood.NeedsHelp).Bottom), "Choose with care", "Claude can read and change what is inside. Pick one folder for your projects, not your whole PC.")),
             choose);
@@ -181,7 +181,7 @@ sealed class WelcomeView : UserControl
                 Row(Number(1), "Get the Claude app", "Sign in with the same account as on this PC."),
                 Row(Number(2), "Open Code, then Pocket Claude", "It shows up when the switch is on."),
                 Row(Number(3), "Wait for the smile", "Then close the lid. Your PC needs internet, so turn on your phone's hotspot when you leave Wi-Fi.")),
-            Spaced(Row(moon, "Turning it off", $"Flip the switch here. Or ask Claude on your phone to run start {OffLink.Link}"), 16, 0, 16, 0));
+            Spaced(Row(moon, "Turning it off", $"Flip the switch here. Or ask Claude on your phone to run \"start {OffLink.Link}\"."), 16, 0, 16, 0));
     }
 
     // MARK: Pieces

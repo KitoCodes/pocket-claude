@@ -17,7 +17,9 @@ sealed class PanelWindow : Window
     {
         this.closesForGood = closesForGood;
         Title = title;
-        Content = content;
+        // Only a very small screen, or very large text, needs to scroll.
+        Content = new System.Windows.Controls.ScrollViewer { Content = content, VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto, Focusable = false };
+        MaxHeight = SystemParameters.WorkArea.Height;
         SizeToContent = SizeToContent.WidthAndHeight;
         ResizeMode = ResizeMode.CanMinimize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;

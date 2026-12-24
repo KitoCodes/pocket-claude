@@ -83,8 +83,8 @@ static class Guard
         var own = keeper.OwnLidAction(Battery.Read().OnBattery);
         for (var i = 0; !keeper.Restore(); i++)
         {
-            if (SingleCopy.IsOpen) return 0; // you opened the app again, and it does this itself
             Thread.Sleep(TimeSpan.FromSeconds(i < 10 ? 2 : 30));
+            if (SingleCopy.IsOpen) return 0; // you opened the app again, and it does this itself
         }
         Traces.PromiseRestore(false);
         // The lid closed long ago, so Windows won't act on it again by itself.

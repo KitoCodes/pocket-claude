@@ -67,7 +67,9 @@ jobs:
           # A model that never answers keeps Claude Code busy. The key is made up.
           $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 8765); $listener.Start()
           $env:ANTHROPIC_API_KEY = 'not-a-real-key'; $env:ANTHROPIC_BASE_URL = 'http://127.0.0.1:8765'
-          "before: $(build\windows\tests\Tests.exe agents)"
+          New-Item -ItemType Directory "$HOME\.claude\sessions" -Force | Out-Null # without it, the answer is always "working now"
+          $before = build\windows\tests\Tests.exe agents
+          "before: $before"
           $claude = Start-Process cmd '/c claude -p hello' -PassThru -WindowStyle Hidden
           for ($i = 0; $i -lt 40 -and $seen -ne 'working now'; $i++) { Start-Sleep 1; $seen = build\windows\tests\Tests.exe agents }
           "while it works: $seen"
@@ -76,7 +78,7 @@ jobs:
           $after = build\windows\tests\Tests.exe agents
           "after: $after"
           $listener.Stop()
-          if ($seen -ne 'working now' -or $after -eq 'working now') { exit 1 }
+          if ($before -eq 'working now' -or $seen -ne 'working now' -or $after -eq 'working now') { exit 1 }
           exit 0
       - uses: actions/upload-artifact@v4
         if: matrix.os == 'windows-latest'
