@@ -196,7 +196,8 @@ static class RuleTests
     {
         public Guid Active = Guid.NewGuid();
         public readonly Dictionary<(Guid, SleepSetting, bool), uint> Values = new();
-        public bool RefusesWrites, IgnoresWrites, Forbids;
+        public bool RefusesWrites, IgnoresWrites;
+        public Access Access;
         public Action? BeforeWrite;
         public PretendPlans() => Add(Active, 1, 2, 900);
         public void Add(Guid plan, uint pluggedIn, uint battery, uint sleep) { Values[(plan, SleepSetting.LidClose, false)] = pluggedIn; Values[(plan, SleepSetting.LidClose, true)] = battery; Values[(plan, SleepSetting.SleepAfter, true)] = sleep; }
@@ -212,7 +213,7 @@ static class RuleTests
             return true;
         }
         public bool Apply() => true;
-        public bool MayChange(SleepSetting setting, bool onBattery) => !Forbids;
+        public Access MayChange(SleepSetting setting, bool onBattery) => Access;
     }
 
     private static void Keeper()
@@ -257,15 +258,22 @@ static class RuleTests
         plans.Active = first;
         Check(keeper.Restore(), "a deleted plan doesn't block");
 
-        plans.Forbids = true;
+        plans.Access = Access.RuleForbids;
         Same(keeper.Hold(), HoldResult.NotAllowed, "a rule forbids it");
         Check(!keeper.OwesRestore, "nothing to undo after a rule");
-        plans.Forbids = false;
+        plans.Access = Access.No;
+        Same(keeper.Hold(), HoldResult.CouldNotSet, "this account may not");
+        Check(!keeper.OwesRestore, "nothing to undo then either");
+        plans.Access = Access.Yes;
         plans.IgnoresWrites = true;
         Same(keeper.Hold(), HoldResult.CouldNotSet, "Windows said yes but did nothing");
         plans.IgnoresWrites = false;
         plans.RefusesWrites = true;
         Same(keeper.Hold(), HoldResult.CouldNotSet, "Windows refused");
+        Check(keeper.Restore() && !keeper.OwesRestore, "nothing changed, so nothing is owed");
+        plans.RefusesWrites = false;
+        keeper.Hold();
+        plans.RefusesWrites = true;
         Check(!keeper.Restore() && keeper.OwesRestore, "a failed restore keeps the file");
         plans.RefusesWrites = false;
         Check(keeper.Restore(), "and works later");

@@ -54,9 +54,10 @@ sealed class PowerPlans : IPowerPlans
     /// New values only count once the plan in use is chosen again.
     public bool Apply() => ActivePlan() is Guid plan && Native.PowerSetActiveScheme(IntPtr.Zero, ref plan) == Success;
 
-    public bool MayChange(SleepSetting setting, bool onBattery)
+    public Access MayChange(SleepSetting setting, bool onBattery)
     {
         var id = Ids(setting).Setting;
-        return Native.PowerSettingAccessCheckEx(onBattery ? 1 : 0, ref id, WriteAccess) == Success;
+        const uint disabledByPolicy = 1260;
+        return Native.PowerSettingAccessCheckEx(onBattery ? 1 : 0, ref id, WriteAccess) switch { Success => Access.Yes, disabledByPolicy => Access.RuleForbids, _ => Access.No };
     }
 }

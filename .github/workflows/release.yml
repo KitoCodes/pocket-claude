@@ -59,3 +59,21 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" build/*.dmg --repo "$GITHUB_REPOSITORY" \
             --draft --verify-tag --title "$(plutil -extract CFBundleName raw Resources/Info.plist) $(<VERSION)" --generate-notes
+
+  # Waits for the Mac job, so that there is one draft and both files are in it.
+  windows:
+    needs: release
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build it and test the rules
+        shell: pwsh
+        run: ./windows/build.ps1 test
+      - name: Put it in the same draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" build/windows/Pocket-Claude.exe --repo "$GITHUB_REPOSITORY" --clobber

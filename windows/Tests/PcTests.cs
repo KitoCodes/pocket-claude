@@ -370,7 +370,8 @@ static class PcTests
     private static AutomationElement Wait(string name)
     {
         AutomationElement? found = null;
-        for (var i = 0; i < 100 && found?.Current.IsEnabled != true; i++) { found = Window() is AutomationElement window ? Find(window, name) : null; Thread.Sleep(100); }
+        var button = new AndCondition(new PropertyCondition(AutomationElement.NameProperty, name), new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button));
+        for (var i = 0; i < 100 && found?.Current.IsEnabled != true; i++) { found = Window()?.FindFirst(TreeScope.Descendants, button); Thread.Sleep(100); }
         return found ?? throw new InvalidOperationException($"I can't find [{name}]");
     }
 

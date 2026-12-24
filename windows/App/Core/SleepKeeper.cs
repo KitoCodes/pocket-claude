@@ -15,9 +15,11 @@ interface IPowerPlans
     bool Write(Guid plan, SleepSetting setting, bool onBattery, uint value);
     /// Makes Windows use what was written.
     bool Apply();
-    /// False when a work or school rule fixes this setting.
-    bool MayChange(SleepSetting setting, bool onBattery);
+    Access MayChange(SleepSetting setting, bool onBattery);
 }
+
+/// RuleForbids is a rule from work or school. No is everything else, for example an account without the right to.
+enum Access { Yes, RuleForbids, No }
 
 enum HoldResult { Held, NotAllowed, CouldNotSave, CouldNotSet }
 
@@ -61,7 +63,9 @@ sealed class SleepKeeper
     public HoldResult Hold() => Alone(() =>
     {
         if (plans.ActivePlan() is not Guid plan) return HoldResult.CouldNotSet;
-        if (!borrowed.All(one => plans.MayChange(one.Setting, one.OnBattery))) return HoldResult.NotAllowed;
+        var access = borrowed.Select(one => plans.MayChange(one.Setting, one.OnBattery)).ToList();
+        if (access.Contains(Access.RuleForbids)) return HoldResult.NotAllowed;
+        if (access.Contains(Access.No)) return HoldResult.CouldNotSet;
 
         var saved = new List<SavedValue>();
         if (OwesRestore)
@@ -101,10 +105,12 @@ sealed class SleepKeeper
         if (!OwesRestore) return true;
         if (Saved() is not List<SavedValue> saved) return RestoreWithoutBackup();
         var there = saved.Where(one => plans.Exists(one.Plan)).ToList(); // a deleted plan has nothing to put back
-        var written = there.Select(one => plans.Write(one.Plan, one.Setting, one.OnBattery, one.Value)).ToList().All(done => done);
+        bool IsBack(SavedValue one) => plans.Read(one.Plan, one.Setting, one.OnBattery) == one.Value;
+        // What never changed doesn't need writing. Where Windows refused the change, it would refuse this too.
+        var changed = there.Where(one => !IsBack(one)).ToList();
+        foreach (var one in changed) plans.Write(one.Plan, one.Setting, one.OnBattery, one.Value);
         var applied = plans.Apply();
-        if (!written || !applied || there.Any(one => plans.Read(one.Plan, one.Setting, one.OnBattery) != one.Value)) return false;
-        return Forget();
+        return there.All(IsBack) && (applied || changed.Count == 0) && Forget();
     });
 
     /// The file is damaged, so the old values are gone. Sleeping when the lid closes is what Windows does by itself.
