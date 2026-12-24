@@ -144,7 +144,7 @@ sealed class WelcomeView : UserControl
         if (state.HasFolder) choose.HorizontalAlignment = HorizontalAlignment.Center;
         return Make.Column(20, Title("Pick a folder", "From your phone, Claude works in here."),
             Rows(
-                Row(Make.Symbol("\uED41", 26, LaptopColors.Of(Mood.Waking).Bottom), state.HasFolder ? state.FolderName : "No folder yet",
+                Row(Make.Folder(26, Palette.Brush(LaptopColors.Of(Mood.Waking).Bottom)), state.HasFolder ? state.FolderName : "No folder yet",
                     state.IsOn ? "Turn the switch off to pick another one." : "You can change it later in Settings."),
                 Row(Make.Symbol("\uE7BA", 26, LaptopColors.Of(Mood.NeedsHelp).Bottom), "Choose with care", "Claude can read and change what is inside. Pick one folder for your projects, not your whole PC.")),
             choose);

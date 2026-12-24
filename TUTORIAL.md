@@ -293,6 +293,19 @@ This part takes you from the download to using it every day. Go from top to bott
 
 [What you need](#what-you-need-on-windows) · [Download](#download-it-on-windows) · [Open it](#open-it-the-first-time-on-windows) · [Set it up](#set-it-up-on-windows) · [Try it](#try-it-on-a-table-first) · [Every day](#every-day-on-windows) · [If something goes wrong](#if-something-goes-wrong-on-windows) · [Remove it](#remove-it-from-windows)
 
+<table align="center">
+  <tr>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/windows-off-dark.png"><img src="docs/windows-off-light.png" width="230" alt="The Windows panel when off: a sleeping laptop"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/windows-try-first-dark.png"><img src="docs/windows-try-first-light.png" width="230" alt="The Windows panel asking you to try it on a table first: a worried laptop"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/windows-ready-dark.png"><img src="docs/windows-ready-light.png" width="230" alt="The Windows panel when ready: a smiling laptop"></picture></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Asleep.</b> It's off.</td>
+    <td align="center"><b>Worried.</b> Test it first.</td>
+    <td align="center"><b>Smiling.</b> Close the lid.</td>
+  </tr>
+</table>
+
 ## What you need on Windows
 
 - A laptop with Windows 11, or Windows 10 version 1903 or later. To check, press the Windows key, type `winver` and press Enter.

@@ -34,7 +34,7 @@ sealed class PanelView : UserControl
         phoneSwitch = new PhoneSwitch(actions.SetOn);
         fixButton = new FixButton(actions);
         folder = Make.Button(folderName, actions.ChooseFolder);
-        batteryLine = Detail("\uE83F", "Battery", battery);
+        batteryLine = Detail(Make.Symbol("\uE83F", 18), "Battery", battery);
         var foot = Make.Row(8, Make.Button(Make.Symbol("\uE713", 15, Palette.Text), actions.OpenSettings, name: "Settings"), Make.Button("Quit", actions.Quit));
         foot.Margin = new Thickness(12, 0, 0, 0);
         foot.VerticalAlignment = VerticalAlignment.Center;
@@ -42,19 +42,17 @@ sealed class PanelView : UserControl
         {
             Width = 340, Padding = new Thickness(18),
             Child = Make.Column(0, laptop, With(Make.Column(4, headline, advice), new Thickness(0, 14, 0, 0)), With(noticeCard, Gap), With(fixButton, Gap), With(phoneSwitch, Gap),
-                With(Detail("\uED41", "Claude works in", folder), Gap), With(batteryLine, new Thickness(0, 8, 0, 0)), With(Make.Line(null, promise, foot), Gap)),
+                With(Detail(Make.Folder(16), "Claude works in", folder), Gap), With(batteryLine, new Thickness(0, 8, 0, 0)), With(Make.Line(null, promise, foot), Gap)),
         };
     }
 
     private static readonly Thickness Gap = new(0, 16, 0, 0);
     private static T With<T>(T element, Thickness margin) where T : FrameworkElement { element.Margin = margin; return element; }
 
-    private static Grid Detail(string symbol, string name, FrameworkElement value)
+    private static Grid Detail(FrameworkElement picture, string name, FrameworkElement value)
     {
-        var picture = Make.Symbol(symbol, 18);
-        picture.Width = 20;
-        picture.Margin = new Thickness(0, 0, 10, 0);
-        var line = Make.Line(picture, Make.Text(name), value);
+        picture.HorizontalAlignment = HorizontalAlignment.Center;
+        var line = Make.Line(new Border { Width = 20, Margin = new Thickness(0, 0, 10, 0), Child = picture }, Make.Text(name), value);
         line.MinHeight = 24;
         return line;
     }

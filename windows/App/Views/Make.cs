@@ -38,6 +38,18 @@ static class Make
         return symbol;
     }
 
+    /// Windows' own folder symbol looks like a sheet of paper on some versions, so this one is drawn.
+    public static System.Windows.Shapes.Path Folder(double size, Brush? color = null)
+    {
+        var folder = new System.Windows.Shapes.Path
+        {
+            Data = Geometry.Parse("M1,4 A1.5,1.5 0 0 1 2.5,2.5 L6,2.5 L8,4.5 L13.5,4.5 A1.5,1.5 0 0 1 15,6 L15,12 A1.5,1.5 0 0 1 13.5,13.5 L2.5,13.5 A1.5,1.5 0 0 1 1,12 Z"),
+            StrokeThickness = 1.3, Width = size, Height = size * 0.8, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Center,
+        };
+        if (color != null) folder.Stroke = color; else folder.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, Palette.Quiet);
+        return folder;
+    }
+
     public static Button Button(object content, Action click, string style = "PlainButton", string? name = null)
     {
         var button = new Button { Content = content, FontFamily = Letters, FontSize = 14, VerticalAlignment = VerticalAlignment.Center };
