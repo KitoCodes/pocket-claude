@@ -23,7 +23,7 @@ static class PcTests
     private static readonly PowerPlans Plans = new();
     private static readonly string FakeFolder = Path.Combine(Places.Home, @".local\bin");
     private static readonly string Work = Path.Combine(Places.Home, "My & Projects");
-    private static string exe = "", pictures = "";
+    private static string exe = "", pictures = "", title = Name;
 
     public static void All(string app, string fakeClaude, string folder)
     {
@@ -36,6 +36,10 @@ static class PcTests
         Turn("End process tree", () => Killed(process => Run("taskkill", $"/F /T /PID {process.Id}")));
         Turn("app and guard are killed, then the PC starts again", KilledWithGuard);
         Turn("app and guard are killed, then the app opens", KilledThenOpened);
+        Turn("the first start", Welcome);
+        Turn("settings", OpenSettings);
+        if (!IsFirstStartScreen()) Turn("the icon by the clock", Tray);
+        else Console.WriteLine("skipped: the icon by the clock. Windows shows its own setup screen in front of everything.");
         Turn("links", Links);
         Turn("Quit", Quit);
         Turn("Windows shuts down", ShutDown);
@@ -80,6 +84,7 @@ static class PcTests
     private static void Turn(string name, Action test)
     {
         Console.WriteLine($"--- {name}");
+        title = Name;
         foreach (var process in Processes("Pocket-Claude").Concat(Processes("claude"))) KillNow(process);
         if (Directory.Exists(Places.Support)) Directory.Delete(Places.Support, true);
         SafeFile.Write(Places.SettingsFile, $"{{\"folder\":{Json(Work)},\"welcomeSeen\":true}}");
@@ -154,6 +159,86 @@ static class PcTests
         IsFullyOn();
         Flip();
         IsFullyOff();
+    }
+
+    private static void Welcome()
+    {
+        SafeFile.Write(Places.SettingsFile, $"{{\"folder\":{Json(Work)}}}");
+        using (Process.Start(exe)) { }
+        title = "Welcome";
+        Shows("New: not tested on a real Windows laptop yet");
+        Shot("welcome-1");
+        foreach (var page in new[] { "You're signed in", "My & Projects", "Fast asleep" }) { Press("Continue"); Shows(page); }
+        Flip();
+        Ready();
+        IsFullyOn();
+        Shot("welcome-4");
+        Press("Continue");
+        Shows("Wait for the smile");
+        Press("Done");
+        title = Name;
+        Ready();
+        Check(new Settings(Places.SettingsFile).WelcomeSeen, "the welcome won't come again");
+        Flip();
+        IsFullyOff();
+    }
+
+    private static void OpenSettings()
+    {
+        Open();
+        Press("Settings");
+        title = "Pocket Claude Settings";
+        Shows("Turn off after an hour without work");
+        string? Login() => Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")?.GetValue(Name) as string;
+        Same(Login(), null, "it doesn't open at login by itself");
+        Flip("Open when I log in");
+        Eventually(() => Login() == $"\"{exe}\"", "opens at login when asked");
+        Flip("Open when I log in");
+        Eventually(() => Login() == null, "and stops when asked");
+        Press("Rose");
+        Eventually(() => new Settings(Places.SettingsFile).Theme == Theme.Rose, "a theme is kept");
+        Shot("settings");
+        title = Name;
+    }
+
+    private static bool IsFirstStartScreen() => Processes("explorer").Length == 0;
+
+    /// Clicks with a real mouse, because that is how people open it every day.
+    private static void Tray()
+    {
+        Open();
+        ((WindowPattern)Window()!.GetCurrentPattern(WindowPattern.Pattern)).Close();
+        Eventually(() => Window() == null, "closing the window hides it");
+        AutomationElement? Icon() => AutomationElement.RootElement.FindAll(TreeScope.Children, Condition.TrueCondition).Cast<AutomationElement>()
+            .Where(window => window.Current.ClassName is "Shell_TrayWnd" or "TopLevelWindowForOverflowXamlIsland" or "NotifyIconOverflowWindow")
+            .SelectMany(window => window.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button)).Cast<AutomationElement>())
+            .FirstOrDefault(button => button.Current.Name.StartsWith("Pocket Claude: ") && !button.Current.BoundingRectangle.IsEmpty);
+        if (Icon() == null)
+        {
+            var arrow = AutomationElement.RootElement.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Show Hidden Icons"));
+            if (arrow != null) MouseClick(arrow);
+        }
+        Eventually(() => Icon() != null, "the icon is by the clock");
+        Same(Icon()!.Current.Name, "Pocket Claude: Fast asleep", "it says how it is");
+        MouseClick(Icon()!);
+        Shows("Fast asleep");
+        Shot("flyout");
+        Flip();
+        Ready();
+        Shot("flyout-ready");
+        Flip();
+        IsFullyOff();
+    }
+
+    private static void MouseClick(AutomationElement on)
+    {
+        var place = on.Current.BoundingRectangle;
+        SetCursorPos((int)(place.X + place.Width / 2), (int)(place.Y + place.Height / 2));
+        Thread.Sleep(300);
+        const uint down = 2, up = 4;
+        mouse_event(down, 0, 0, 0, IntPtr.Zero);
+        mouse_event(up, 0, 0, 0, IntPtr.Zero);
+        Thread.Sleep(700);
     }
 
     private static void Links()
@@ -363,7 +448,7 @@ static class PcTests
     }
 
     private static AutomationElement? Window() => AutomationElement.RootElement.FindFirst(TreeScope.Children, new AndCondition(
-        new PropertyCondition(AutomationElement.NameProperty, Name), new PropertyCondition(AutomationElement.ProcessIdProperty, App().Id)));
+        new PropertyCondition(AutomationElement.NameProperty, title), new PropertyCondition(AutomationElement.ProcessIdProperty, App().Id)));
 
     private static AutomationElement? Find(AutomationElement within, string name) => within.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, name));
 
@@ -375,7 +460,7 @@ static class PcTests
         return found ?? throw new InvalidOperationException($"I can't find [{name}]");
     }
 
-    private static void Flip() => ((TogglePattern)Wait(Switch).GetCurrentPattern(TogglePattern.Pattern)).Toggle();
+    private static void Flip(string name = Switch) => ((TogglePattern)Wait(name).GetCurrentPattern(TogglePattern.Pattern)).Toggle();
     private static void Press(string name) => ((InvokePattern)Wait(name).GetCurrentPattern(InvokePattern.Pattern)).Invoke();
     private static void Shows(string text, int seconds = 25) => Eventually(() => Window() is AutomationElement window && Find(window, text) != null, $"it says: {text}", seconds);
 
@@ -431,6 +516,8 @@ static class PcTests
     private static string[] Log() { try { return File.ReadAllLines(Path.Combine(FakeFolder, "log.txt")); } catch (IOException) { return new string[0]; } }
     private static string Json(string text) => new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(text);
 
+    [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] private static extern void mouse_event(uint what, int x, int y, int more, IntPtr extra);
     private delegate bool WindowFound(IntPtr window, IntPtr extra);
     [DllImport("user32.dll")] private static extern bool EnumWindows(WindowFound found, IntPtr extra);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out int process);
