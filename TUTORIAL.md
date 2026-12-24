@@ -2,7 +2,11 @@
 
 This page takes you from the download to using Pocket Claude every day. Go from top to bottom the first time. After each step, it says what you should see.
 
-[Let Claude do it](#let-claude-do-it) · [What you need](#what-you-need) · [Download](#1-download) · [Open it](#2-open-it-the-first-time) · [Set it up](#3-set-it-up) · [Try it](#4-try-it-at-your-desk-first) · [Every day](#every-day) · [If something goes wrong](#if-something-goes-wrong)
+**On Windows?** You can [let Claude do it](#let-claude-do-it), or go to [Pocket Claude on Windows](#pocket-claude-on-windows). The steps in between are for the Mac.
+
+[Let Claude do it](#let-claude-do-it) · [What you need](#what-you-need) · [Download](#1-download) · [Open it](#2-open-it-the-first-time) · [Set it up](#3-set-it-up) · [Try it](#4-try-it-at-your-desk-first) · [Every day](#every-day) · [If something goes wrong](#if-something-goes-wrong) · [**Windows**](#pocket-claude-on-windows)
+
+<p align="center"><img src="docs/tutorial.webp" width="720" alt="The steps on a Mac in 30 seconds: download Pocket Claude, open it, flip the switch, close the lid and use Claude from your phone"></p>
 
 ## Let Claude do it
 
@@ -280,3 +284,209 @@ Don't only drag it to the Trash, because that leaves the password rule behind. [
 Terminal asks for your Mac's password. You won't see anything while you type it. That's normal. Press Enter when you're done.
 
 You should see "Removed."
+
+# Pocket Claude on Windows
+
+> **New: not tested on a real Windows laptop yet.** Try it on a table before you trust it in a bag. Then [tell me how it went](https://github.com/KitoCodes/pocket-claude/issues/new/choose), good or bad.
+
+This part takes you from the download to using it every day. Go from top to bottom the first time. You can also [let Claude do it](#let-claude-do-it).
+
+[What you need](#what-you-need-on-windows) · [Download](#download-it-on-windows) · [Open it](#open-it-the-first-time-on-windows) · [Set it up](#set-it-up-on-windows) · [Try it](#try-it-on-a-table-first) · [Every day](#every-day-on-windows) · [If something goes wrong](#if-something-goes-wrong-on-windows) · [Remove it](#remove-it-from-windows)
+
+## What you need on Windows
+
+- A laptop with Windows 11, or Windows 10 version 1903 or later. To check, press the Windows key, type `winver` and press Enter.
+- A paid Claude plan. The free plan doesn't include Claude Code. If your plan comes from work or school, [its owner has to allow Remote Control first](https://code.claude.com/docs/en/remote-control).
+- Claude Code on your PC. This is the helper that does the work. [Claude's own page](https://code.claude.com/docs/en/setup) shows how to get it. You can also do this later, when the welcome asks for it. Claude Code inside WSL doesn't count, because Pocket Claude can't start it there.
+- The Claude app on your phone, signed in with the same account as on your PC.
+- Internet for your PC. Away from home, that can be your phone's hotspot.
+
+## Download it on Windows
+
+1. Press [**Download Pocket Claude for Windows**](https://github.com/KitoCodes/pocket-claude/releases/latest/download/Pocket-Claude.exe).
+
+   You should see a file called **Pocket-Claude.exe** in your Downloads folder. If your browser says the file isn't commonly downloaded, choose to keep it.
+2. Make a folder called **Pocket Claude** in your **Documents** folder. Move the file into it.
+
+   This is where the app lives now, because there is no installer. If you move it later, open it once from its new place.
+
+## Open it the first time on Windows
+
+Double-click **Pocket-Claude.exe**. Windows will say **Windows protected your PC**. That's normal, and you only do this once for each version you download.
+
+1. Press **More info**.
+
+   You should see the name of the app and a new button.
+2. Press **Run anyway**.
+
+   You should see a window that says **Welcome to Pocket Claude**.
+
+### Why does Windows say this?
+
+Windows didn't find anything bad. It says this about apps that few people have downloaded and that aren't signed. Signing costs money every year, and this is a free hobby project.
+
+You don't have to take my word for it. All the code is [on GitHub](https://github.com/KitoCodes/pocket-claude), and GitHub builds the download from it, [in the open](https://github.com/KitoCodes/pocket-claude/actions/workflows/release.yml).
+
+Only press **Run anyway** for an app you trust, and leave your PC's protection switched on.
+
+Some PCs have **Smart App Control** switched on, or run Windows in S mode. Those block the app and show no **Run anyway** button. Then Pocket Claude can't run on that PC. Please don't switch the protection off for it.
+
+## Set it up on Windows
+
+The welcome has a page for each step. Press **Continue** to go on. You can open it again later: press the gear, then **Show** next to **Welcome**.
+
+### Claude Code on Windows
+
+- If it isn't there, press **Get Claude Code**. That opens Claude's own page. Follow it, then come back.
+- If you aren't signed in, press **Sign In**. A black window opens. Follow what it says. When it says "You are signed in", close that window.
+
+You should see **Claude Code is installed** and **You're signed in**. The page notices by itself, within a few seconds.
+
+### The folder on Windows
+
+Press **Choose a Folder**, pick one, and press **Use Folder**.
+
+Claude can read and change what is inside. Make a folder just for your projects. Don't pick your whole user folder, the one with your name. Claude Code doesn't remember your OK for that one, so the setup would never finish.
+
+### The switch on Windows
+
+Flip **Use from my phone**. Windows doesn't ask for a password.
+
+**What this changes.** While the switch is on, closing the lid doesn't put your PC to sleep. Pocket Claude writes down your own lid settings before it changes them. When you turn it off, it puts them back. A second, tiny copy of Pocket Claude does that if the first one crashes. On some laptops it also changes when the PC falls asleep on battery, and puts that back the same way.
+
+You should see **Getting ready…** and then one of these:
+
+- **Ready for your bag**, with a smiling laptop. Go on to your phone.
+- **Try me on a table first**. Your phone can connect. But your laptop is a kind that may fall asleep on battery. Do [the test with the lid closed](#with-the-lid-closed-on-windows).
+- **Ready for your phone**. Your PC works, but Windows can't find a lid on it.
+- **I need your help**, with a button. Do the next part first.
+
+### If Windows shows "I need your help"
+
+Claude wants to ask you something itself. It may ask if you trust the folder, and if your phone may connect.
+
+1. Press **Help me set up**.
+
+   You should see a black window with a question in it. If you aren't signed in, it asks you to do that first.
+2. Read the question. If you agree, type `y` and press Enter. Do the same if a second question comes.
+
+   You should see Claude say it is ready.
+3. Hold Ctrl and press C. Then close that window.
+
+   Pocket Claude tries again by itself, within a few seconds.
+
+### Your phone and your PC
+
+1. Open the Claude app on your phone. Use the same account as on your PC.
+2. Open **Code**.
+3. Pick **Pocket Claude**. It shows up when the switch is on.
+
+You should see a chat where you can type. Anyone who can open your Claude account can give Claude work on your PC. So keep a lock on your phone.
+
+## Try it on a table first
+
+This matters more on Windows than on a Mac. Every laptop maker does sleep a little differently, and this app is new.
+
+### With the lid open on Windows
+
+Flip the switch and wait until it says you're ready. On your phone, ask Claude: "What is the name of the folder you are in?" You should get an answer.
+
+### With the lid closed on Windows
+
+1. Unplug other screens and the charger. You want to test it the way it will be in your bag.
+2. Put the laptop on a hard table, not on a bed or a pillow. Close the lid.
+3. Leave it closed for at least 20 minutes. Some laptops only fall asleep after a while, so five minutes is not enough.
+4. Ask Claude something from your phone.
+
+   You should get an answer. That means your PC stayed awake.
+5. Feel the laptop. A little warm is normal. If it is hot, open the lid and flip the switch off.
+6. On your phone, ask Claude to run `start pocketclaude://off`. Claude may ask you if that's OK first.
+
+   Claude answers, and about eight seconds later Pocket Claude turns off. Your PC goes to sleep, if that is what it normally does.
+7. Open the lid.
+
+   You should see **Fast asleep** and the note "Turned off from your phone."
+
+If your phone got no answer, open the lid and look at the window. If it says your PC fell asleep, then your laptop doesn't stay awake on battery with its lid closed. Keep it plugged in and test that too, or leave the lid open.
+
+Either way, please [tell me which laptop you have and what happened](https://github.com/KitoCodes/pocket-claude/issues/new/choose). That helps the next person.
+
+### Before a Windows laptop goes in a bag
+
+- **Heat.** A working laptop gets warm, and a closed bag keeps that warmth in. Leave it some air. Don't give Claude long, heavy jobs in there. Many laptops don't tell Windows when they are too hot. If yours doesn't, the small text at the bottom of the window says so. Then nothing turns Pocket Claude off when it gets hot.
+- **Battery.** Away from the charger, Pocket Claude turns itself off at 15%. In Settings you can choose 10, 15, 20, 30 or 50%.
+- **Modern Standby.** That is the name of the kind of sleep that most newer laptops use. With it, Windows can stop apps on battery even when they ask to stay awake. Pocket Claude asks in every way Windows offers, but Windows has the last word. A Windows update or a tool from the laptop's maker can also change this later.
+
+## Every day on Windows
+
+### Turn it on in Windows
+
+1. If you are leaving Wi-Fi, turn on your phone's hotspot and connect your PC to it. Do this while the lid is still open.
+2. Click the small laptop by the clock. If you don't see it, press the small arrow (**^**) next to the clock. You can drag the laptop out of there, so it always shows.
+3. Flip **Use from my phone** and wait for **Ready for your bag**.
+4. Close the lid.
+5. On your phone, open the Claude app, then **Code**, then **Pocket Claude**.
+
+Claude still asks before risky actions. The question appears on your phone.
+
+### Turn it off in Windows
+
+Flip the switch off. You should see **Fast asleep**. Closing the lid does what it did before.
+
+Closing the window doesn't turn it off. **Quit** does.
+
+From your phone, ask Claude to run `start pocketclaude://off`. You can't turn it on from your phone, because a sleeping PC can't hear you.
+
+### When it turns itself off in Windows
+
+- The battery reaches your limit, and the PC isn't plugged in.
+- No Claude agent on your PC worked for an hour. You can switch this off in Settings.
+- The lid is closed and Windows says the PC has been slowed down by heat for a while. Not every laptop tells Windows.
+
+The window tells you why. The switch is also off each time Pocket Claude opens, for example after a restart.
+
+## If something goes wrong on Windows
+
+| What you see | What to do |
+| --- | --- |
+| **Windows protected your PC** | That's normal the first time. Press **More info**, then **Run anyway**. |
+| There is no **Run anyway** button | Your PC only allows apps it knows, for example with Smart App Control. Pocket Claude can't run there. |
+| Your virus scanner removes the file | It doesn't know this app. Please [tell me which scanner](https://github.com/KitoCodes/pocket-claude/issues/new/choose). Don't switch your scanner off. |
+| The laptop isn't by the clock | Press the small arrow (**^**) next to the clock. Or open Pocket Claude again, and its window comes up. |
+| **Another Pocket Claude is already open** | You have two copies. The message says where the other one is. Quit it and delete it. Your settings stay. |
+| **Claude Code isn't here yet**, but you have it | You may only have the Claude app for Windows, or Claude Code inside WSL. Install it the recommended way from [Claude's page](https://code.claude.com/docs/en/setup). |
+| "Not turned on: Windows didn't let me change what the lid does." | On some PCs only an administrator may change this. Pocket Claude can't work there. |
+| "Not turned on: a work or school rule …" | The people who look after your PC decided what the lid does. Ask them. |
+| "Someone else on this PC is using Pocket Claude." | Another account on this PC has it on. Turn it off there first. |
+| "Battery is at …" | Plug in, or charge above the limit. Then flip the switch. |
+| **Try me on a table first** | Your laptop may fall asleep on battery. [Test it with the lid closed](#with-the-lid-closed-on-windows). After 20 minutes awake, Pocket Claude says **Ready for your bag**. |
+| "Your PC fell asleep while the lid was closed." | Your laptop didn't stay awake. Keep it plugged in, or keep the lid open. |
+| **I might doze off** | The sentence under it says why. Keep the lid open until it is fixed. |
+| **I can't fall asleep** | Your own lid settings aren't back yet. Press **Let my PC sleep again**. Don't put it in a bag before it says **Fast asleep**. |
+| "I was closed without warning." | The PC lost power, or something ended Pocket Claude. Your lid settings are back. Flip the switch if you want it on. |
+| **I need your help** comes back every time | Check that you didn't pick your whole user folder. Turn the switch off, pick a folder inside it, and turn it on again. |
+| **Trying again…** | The sentence under it says why. Check your PC's internet. Pocket Claude keeps trying by itself. |
+| The laptop smiles, but your phone gets no answer | Check your PC's internet. The smile can stay for about 10 minutes after the internet is gone. Then check that your phone uses the same Claude account. |
+
+To check the lid setting yourself, press the Windows key and type **Control Panel**. Open it and choose **Hardware and Sound**, then **Power Options**, then **Choose what closing the lid does**.
+
+Still stuck? [Tell me about it](https://github.com/KitoCodes/pocket-claude/issues/new/choose). Write down the big words in the window and the sentence under them. Don't post passwords, or links that start with `https://claude.ai/code`.
+
+## Get a newer version on Windows
+
+1. Do this with the lid open. Press **Quit** in Pocket Claude. That also turns it off.
+2. [Download it again](https://github.com/KitoCodes/pocket-claude/releases/latest/download/Pocket-Claude.exe).
+3. Move the new file into your **Pocket Claude** folder and choose **Replace**.
+4. Open it. Windows stops each new version once, so press **More info** and **Run anyway** again.
+
+Your folder and settings stay.
+
+## Remove it from Windows
+
+1. Open Pocket Claude and press the gear.
+2. Next to **Remove Pocket Claude**, press **Remove…**, then **OK**.
+
+   This turns it off, puts your lid settings back, forgets your choices and closes the app.
+3. Delete **Pocket-Claude.exe**.
+
+If you already deleted the file, two small things stay behind: a folder called `Pocket Claude` in `%APPDATA%`, and the link `pocketclaude` in your part of the Windows registry. They do nothing by themselves.

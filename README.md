@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  One switch in your Mac's menu bar. Flip it, close the lid, and use Claude Code from your phone.
+  One switch in your Mac's menu bar, or by the clock in Windows. Flip it, close the lid, and use Claude Code from your phone.
 </p>
 
 <p align="center">
@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="#install">Install</a> &nbsp;·&nbsp;
+  <a href="#windows">Windows</a> &nbsp;·&nbsp;
   <a href="TUTORIAL.md">Tutorial</a> &nbsp;·&nbsp;
   <a href="#first-time">First time</a> &nbsp;·&nbsp;
   <a href="#every-day">Every day</a> &nbsp;·&nbsp;
@@ -60,6 +61,28 @@ Your Mac stops Pocket Claude the first time, and that is expected.
 
 **[Let Claude install it for you](TUTORIAL.md#let-claude-do-it)**, or [follow the tutorial](TUTORIAL.md) yourself. It shows what to press, with pictures, and then walks you through the setup, a safe test and daily use.
 
+## Windows
+
+<p align="center">
+  <a href="https://github.com/KitoCodes/pocket-claude/releases/latest/download/Pocket-Claude.exe"><b>Download Pocket Claude for Windows</b></a>
+</p>
+
+> **New: not tested on a real Windows laptop yet.** Try it on a table before you trust it in a bag. Then [tell me how it went](https://github.com/KitoCodes/pocket-claude/issues/new/choose), good or bad.
+
+It works on Windows 11, and on Windows 10 from version 1903. You also need [Claude Code](https://code.claude.com/docs/en/setup) with a paid Claude plan. It's one small file. There is no installer, and it doesn't need administrator rights.
+
+Windows says "Windows protected your PC" the first time, and that is expected. **[The Windows tutorial](TUTORIAL.md#pocket-claude-on-windows)** shows what to press, how to test it on a table, and how to use it every day.
+
+Read these before you put a laptop in a bag:
+
+- **Heat.** A working laptop in a closed bag gets warm. Many laptops don't tell Windows when they are too hot. Then Pocket Claude can't turn off because of heat, and it says so in the window. Leave the laptop some air and avoid long, heavy jobs.
+- **Falling asleep on battery.** Most newer Windows laptops use a kind of sleep called Modern Standby. Windows may send such a laptop to sleep on battery, even when an app asks it not to. Pocket Claude can't always stop that. It says "Try me on a table first" until it has seen your laptop stay awake for 20 minutes with the lid closed. If it sees the laptop fall asleep, it tells you, and stops saying it's ready.
+- **What was tested.** The app was tested on GitHub's Windows machines, with Windows 11 and Windows Server. Those have no lid and no battery. So closing a real lid, running on battery, heat and the phone connection still need testing by people.
+
+On Windows, Pocket Claude changes what closing the lid does, for the time it is on. First it writes down your own setting. It puts that back when it turns off, when you quit, and when it crashes. After a power cut, it does that when you sign in again.
+
+The rest of this page is about the Mac app. The Windows app looks and works the same way, and the tutorial explains the differences.
+
 ## First time
 
 The welcome walks you through this. You can skip it, and open it again from Settings.
@@ -99,6 +122,8 @@ Press the gear in the panel, or Command and comma.
 
 ## For developers
 
+This part is for the Mac app. The Windows app is in [windows](windows), and [CONTRIBUTING.md](CONTRIBUTING.md) explains it.
+
 ```bash
 ./build.sh test
 ```
@@ -112,6 +137,8 @@ The first runs the tests. The second redraws the icon and every screen into `bui
 To build the download yourself, run `./build.sh dmg`. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to make a release.
 
 ## Remove it
+
+On Windows, follow [these steps](TUTORIAL.md#remove-it-from-windows). This is for the Mac.
 
 Don't only drag it to the Trash, because that leaves the password rule behind. Quit the app and run:
 

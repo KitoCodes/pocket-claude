@@ -2,7 +2,7 @@ name: Test
 
 on:
   push:
-    branches: [main]
+    branches: [main, windows]
   pull_request:
 
 permissions:
@@ -20,3 +20,76 @@ jobs:
         run: ./build.sh
       - name: Build the download
         run: ./build.sh dmg
+
+  windows:
+    # The first is Windows Server, the second is Windows 11.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build it and test the rules
+        run: ./windows/build.ps1 test
+      - name: Draw every state
+        run: |
+          $made = Start-Process build\windows\Pocket-Claude.exe '--pictures build\pictures' -Wait -PassThru
+          if (Test-Path build\pictures\error.txt) { Get-Content build\pictures\error.txt }
+          exit $made.ExitCode
+      - name: Use the real app, and kill it
+        run: build\windows\tests\Tests.exe pc build\windows\Pocket-Claude.exe build\windows\fake\claude.exe build\screens
+      - name: Change the lid setting without admin rights
+        if: always()
+        run: |
+          $password = ConvertTo-SecureString ([guid]::NewGuid().ToString('N') + 'aA1!') -AsPlainText -Force
+          New-LocalUser plain -Password $password | Out-Null
+          Add-LocalGroupMember -Group Users -Member plain
+          New-Item -ItemType Directory C:\plain -Force | Out-Null
+          icacls C:\plain /grant 'Users:(OI)(CI)F' | Out-Null
+          Copy-Item build\windows\tests\* C:\plain -Recurse
+          $person = New-Object pscredential "$env:COMPUTERNAME\plain", $password
+          $test = Start-Process cmd -ArgumentList '/c C:\plain\Tests.exe lid > C:\plain\out.txt 2>&1' -Credential $person -WorkingDirectory C:\plain -Wait -PassThru
+          Get-Content C:\plain\out.txt
+          if ($test.ExitCode) { exit $test.ExitCode }
+          # Windows Server says no to ordinary people. Windows 11 must say yes.
+          if ('${{ matrix.os }}' -eq 'windows-11-arm' -and -not (Select-String 'hold Held' C:\plain\out.txt)) { exit 1 }
+      - name: Try the real Claude Code, signed out
+        if: always()
+        run: |
+          npm install -g @anthropic-ai/claude-code --no-fund --no-audit
+          build\windows\tests\Tests.exe real build\windows\Pocket-Claude.exe build\screens
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # A model that never answers keeps Claude Code busy. The key is made up.
+          $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 8765); $listener.Start()
+          $env:ANTHROPIC_API_KEY = 'not-a-real-key'; $env:ANTHROPIC_BASE_URL = 'http://127.0.0.1:8765'
+          New-Item -ItemType Directory "$HOME\.claude\sessions" -Force | Out-Null # without it, the answer is always "working now"
+          $before = build\windows\tests\Tests.exe agents
+          "before: $before"
+          $claude = Start-Process cmd '/c claude -p hello' -PassThru -WindowStyle Hidden
+          for ($i = 0; $i -lt 40 -and $seen -ne 'working now'; $i++) { Start-Sleep 1; $seen = build\windows\tests\Tests.exe agents }
+          "while it works: $seen"
+          taskkill /T /F /PID $claude.Id | Out-Null
+          Start-Sleep 1
+          $after = build\windows\tests\Tests.exe agents
+          "after: $after"
+          $listener.Stop()
+          if ($before -eq 'working now' -or $seen -ne 'working now' -or $after -eq 'working now') { exit 1 }
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'windows-latest'
+        with:
+          name: Pocket-Claude.exe
+          path: build/windows/Pocket-Claude.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-${{ matrix.os }}
+          path: |
+            build/pictures
+            build/screens

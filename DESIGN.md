@@ -1,6 +1,6 @@
 # Design brief
 
-The brief the panel was built from. Use it when changing the look.
+The brief the panel was built from. Use it when changing the look. The Windows app in `windows` follows the same brief, with a system tray icon in place of the menu bar.
 
 ```text
 <context>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Pocket-Claude</AssemblyName>
+    <RootNamespace>PocketClaude</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <StartupObject>PocketClaude.Program</StartupObject>
+    <ApplicationIcon>Icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>Pocket Claude</Product>
+    <AssemblyTitle>Pocket Claude</AssemblyTitle>
+    <Description>Keeps a closed laptop awake and connects Claude Code to your phone.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Windows.Forms" />
+    <Resource Include="Icon.ico" />
+  </ItemGroup>
+</Project>
