@@ -1,0 +1,74 @@
+name: Probe
+on:
+  push:
+    branches: [windows]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - name: Facts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $h = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Include\*\um\winnt.h' | Select-Object -Last 1
+          $h.FullName; $n = (Select-String -Path $h '} SYSTEM_POWER_CAPABILITIES').LineNumber
+          (Get-Content $h)[($n-70)..$n]
+          Add-Type -Namespace P -Name W -MemberDefinition @'
+          [DllImport("powrprof.dll")] public static extern uint PowerGetActiveScheme(IntPtr k, out IntPtr g);
+          [DllImport("powrprof.dll")] public static extern uint PowerSetActiveScheme(IntPtr k, ref Guid g);
+          [DllImport("powrprof.dll")] public static extern uint PowerReadACValueIndex(IntPtr k, ref Guid s, ref Guid b, ref Guid p, out uint v);
+          [DllImport("powrprof.dll")] public static extern uint PowerReadDCValueIndex(IntPtr k, ref Guid s, ref Guid b, ref Guid p, out uint v);
+          [DllImport("powrprof.dll")] public static extern uint PowerWriteACValueIndex(IntPtr k, ref Guid s, ref Guid b, ref Guid p, uint v);
+          [DllImport("powrprof.dll")] public static extern uint PowerWriteDCValueIndex(IntPtr k, ref Guid s, ref Guid b, ref Guid p, uint v);
+          [DllImport("powrprof.dll")] public static extern uint PowerSettingAccessCheckEx(int f, ref Guid p, int t);
+          [DllImport("powrprof.dll")] public static extern uint CallNtPowerInformation(int l, IntPtr i, uint il, byte[] o, uint ol);
+          public static string Run() {
+            var s = new System.Text.StringBuilder(); IntPtr p; s.Append("get " + PowerGetActiveScheme(IntPtr.Zero, out p));
+            var g = (Guid)Marshal.PtrToStructure(p, typeof(Guid)); var b = new Guid("4f971e89-eebd-4455-a8de-9e59040e7347"); var l = new Guid("5ca83367-6e45-459f-a27b-476b1d01c936");
+            uint v; s.AppendLine(" scheme " + g);
+            s.Append("ac " + PowerReadACValueIndex(IntPtr.Zero, ref g, ref b, ref l, out v) + "=" + v); s.AppendLine(" dc " + PowerReadDCValueIndex(IntPtr.Zero, ref g, ref b, ref l, out v) + "=" + v);
+            s.AppendLine("access write " + PowerSettingAccessCheckEx(0, ref l, 0x20006) + " " + PowerSettingAccessCheckEx(1, ref l, 0x20006));
+            foreach (uint x in new uint[]{0,1,2,1}) {
+              s.Append("write " + x + ": " + PowerWriteACValueIndex(IntPtr.Zero, ref g, ref b, ref l, x) + " " + PowerWriteDCValueIndex(IntPtr.Zero, ref g, ref b, ref l, x) + " activate " + PowerSetActiveScheme(IntPtr.Zero, ref g));
+              PowerReadACValueIndex(IntPtr.Zero, ref g, ref b, ref l, out v); s.Append(" reads " + v);
+              for (int i = 0; i < 3; i++) { var o = new byte[232]; var r = CallNtPowerInformation(8, IntPtr.Zero, 0, o, 232); s.Append(" policy r=" + r.ToString("x") + " lid=" + BitConverter.ToInt32(o, 28)); System.Threading.Thread.Sleep(300); }
+              s.AppendLine();
+            }
+            var c = new byte[76]; s.AppendLine("caps r=" + CallNtPowerInformation(4, IntPtr.Zero, 0, c, 76) + " " + BitConverter.ToString(c));
+            return s.ToString();
+          }
+          '@
+          [P.W]::Run()
+          powercfg /a
+          "session " + (Get-Process -Id $PID).SessionId + " user " + (whoami)
+          "interactive " + [Environment]::UserInteractive
+          (whoami /groups | Select-String 'Label')
+          Get-CimInstance Win32_PerfFormattedData_Counters_ThermalZoneInformation | Format-List *
+          try { $cat = New-Object System.Diagnostics.PerformanceCounterCategory 'Thermal Zone Information'; $cat.ReadCategory().Values | ForEach-Object { $_ } | Out-String } catch { $_.Exception.Message }
+          Get-Counter -ListSet 'Thermal Zone Information' | Select-Object -ExpandProperty Counter
+          Get-CimClass Win32_PerfFormattedData_Counters_ThermalZoneInformation -Amended | ForEach-Object { $_.CimClassProperties | ForEach-Object { $_.Name + ' :: ' + ($_.Qualifiers | Where-Object Name -match 'Description').Value } }
+      - name: As a standard user
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $pw = [guid]::NewGuid().ToString('N') + 'aA1!'
+          New-LocalUser plain -Password (ConvertTo-SecureString $pw -AsPlainText -Force) | Out-Null
+          Add-LocalGroupMember -Group Users -Member plain
+          $c = New-Object pscredential "$env:COMPUTERNAME\plain", (ConvertTo-SecureString $pw -AsPlainText -Force)
+          New-Item -ItemType Directory C:\plain -Force | Out-Null; icacls C:\plain /grant 'Users:(OI)(CI)F' | Out-Null
+          'whoami > C:\plain\out.txt', 'whoami /groups | findstr /i "admin label" >> C:\plain\out.txt', 'powercfg /setacvalueindex scheme_current sub_buttons lidaction 0 >> C:\plain\out.txt 2>&1', 'echo %errorlevel% >> C:\plain\out.txt', 'powercfg /setactive scheme_current >> C:\plain\out.txt 2>&1', 'echo %errorlevel% >> C:\plain\out.txt','powercfg /qh scheme_current sub_buttons lidaction >> C:\plain\out.txt 2>&1' | Set-Content C:\plain\t.cmd
+          Start-Process cmd -ArgumentList '/c C:\plain\t.cmd' -Credential $c -WorkingDirectory C:\plain -Wait
+          Get-Content C:\plain\out.txt
+      - name: Claude Code
+        shell: pwsh
+        run: |
+          npm install -g @anthropic-ai/claude-code 2>&1 | Select-Object -Last 3
+          npm root -g; Get-ChildItem -Recurse (Join-Path (npm root -g) '@anthropic-ai') -Filter *.exe | Select-Object FullName, Length | Format-List
+          Get-ChildItem (npm prefix -g) | Select-Object Name
+          $exe = (Get-ChildItem -Recurse (Join-Path (npm root -g) '@anthropic-ai') -Filter claude.exe | Select-Object -First 1).FullName
+          mkdir C:\work | Out-Null; cd C:\work
+          '' | & $exe remote-control --name X 2>&1; "exit $LASTEXITCODE"
+          & $exe auth status 2>&1; "exit $LASTEXITCODE"
