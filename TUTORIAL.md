@@ -6,6 +6,8 @@ This page takes you from the download to using Pocket Claude every day. Go from 
 
 [Let Claude do it](#let-claude-do-it) · [What you need](#what-you-need) · [Download](#1-download) · [Open it](#2-open-it-the-first-time) · [Set it up](#3-set-it-up) · [Try it](#4-try-it-at-your-desk-first) · [Every day](#every-day) · [If something goes wrong](#if-something-goes-wrong) · [**Windows**](#pocket-claude-on-windows)
 
+<p align="center"><img src="docs/tutorial.webp" width="720" alt="The steps on a Mac in 30 seconds: download Pocket Claude, open it, flip the switch, close the lid and use Claude from your phone"></p>
+
 ## Let Claude do it
 
 Two ways to install: let Claude do it, or follow the steps below yourself. Both end the same.

@@ -38,8 +38,8 @@ static class PcTests
         Turn("app and guard are killed, then the app opens", KilledThenOpened);
         Turn("the first start", Welcome);
         Turn("settings", OpenSettings);
-        if (!IsFirstStartScreen()) Turn("the icon by the clock", Tray);
-        else Console.WriteLine("skipped: the icon by the clock. Windows shows its own setup screen in front of everything.");
+        if (!IsTaskbarCovered()) Turn("the icon by the clock", Tray);
+        else Console.WriteLine("skipped: the icon by the clock. Something covers the taskbar, for example the setup screen of Windows.");
         Turn("links", Links);
         Turn("Quit", Quit);
         Turn("Windows shuts down", ShutDown);
@@ -201,7 +201,16 @@ static class PcTests
         title = Name;
     }
 
-    private static bool IsFirstStartScreen() => Processes("explorer").Length == 0;
+    /// Some of GitHub's PCs still show Windows' own setup screen, and it covers the taskbar. Then nobody can click an icon there.
+    private static bool IsTaskbarCovered()
+    {
+        var place = new ScreenPoint { X = GetSystemMetrics(0) / 2, Y = GetSystemMetrics(1) - 4 };
+        const uint topWindow = 2;
+        var name = new System.Text.StringBuilder(256);
+        GetClassName(GetAncestor(WindowFromPoint(place), topWindow), name, name.Capacity);
+        Console.WriteLine($"in front at the bottom of the screen: {name}");
+        return name.ToString() != "Shell_TrayWnd";
+    }
 
     /// Clicks with a real mouse, because that is how people open it every day.
     private static void Tray()
@@ -516,6 +525,11 @@ static class PcTests
     private static string[] Log() { try { return File.ReadAllLines(Path.Combine(FakeFolder, "log.txt")); } catch (IOException) { return new string[0]; } }
     private static string Json(string text) => new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(text);
 
+    private struct ScreenPoint { public int X, Y; }
+    [DllImport("user32.dll")] private static extern int GetSystemMetrics(int what);
+    [DllImport("user32.dll")] private static extern IntPtr WindowFromPoint(ScreenPoint place);
+    [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr window, uint which);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr window, System.Text.StringBuilder name, int size);
     [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] private static extern void mouse_event(uint what, int x, int y, int more, IntPtr extra);
     private delegate bool WindowFound(IntPtr window, IntPtr extra);
