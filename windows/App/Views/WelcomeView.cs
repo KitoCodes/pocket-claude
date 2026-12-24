@@ -99,7 +99,7 @@ sealed class WelcomeView : UserControl
         laptop.Show(Mood.Ready, theme);
         var tell = Make.Button("Tell me how it went", report);
         tell.HorizontalAlignment = HorizontalAlignment.Left;
-        var warning = Make.Card(Make.Line(Margin(Make.Symbol("\uE7BA", 20, LaptopColors.Of(Mood.NeedsHelp).Bottom), 0, 0, 14, 0),
+        var warning = Make.Card(Make.Line(Spaced(Make.Symbol("\uE7BA", 20, LaptopColors.Of(Mood.NeedsHelp).Bottom), 0, 0, 14, 0),
             Make.Column(8, Make.Column(2, Make.Text("New: not tested on a real Windows laptop yet", bold: true), Make.Text("Try it on a table before you trust it in a bag. Then tell me if it worked.", color: Palette.Quiet)), tell), null),
             new Thickness(16, 14, 16, 14), Palette.Note);
         return Make.Column(20, laptop, Title("Welcome to Pocket Claude", "Your PC stays awake in your bag.\nClaude answers on your phone."), warning, Centered("Four small steps, and you're ready."));
@@ -181,7 +181,7 @@ sealed class WelcomeView : UserControl
                 Row(Number(1), "Get the Claude app", "Sign in with the same account as on this PC."),
                 Row(Number(2), "Open Code, then Pocket Claude", "It shows up when the switch is on."),
                 Row(Number(3), "Wait for the smile", "Then close the lid. Your PC needs internet, so turn on your phone's hotspot when you leave Wi-Fi.")),
-            Margin(Row(moon, "Turning it off", $"Flip the switch here. Or ask Claude on your phone to run start {OffLink.Link}"), 16, 0, 16, 0));
+            Spaced(Row(moon, "Turning it off", $"Flip the switch here. Or ask Claude on your phone to run start {OffLink.Link}"), 16, 0, 16, 0));
     }
 
     // MARK: Pieces
@@ -209,5 +209,5 @@ sealed class WelcomeView : UserControl
     }
 
     private static void Add(StackPanel column, FrameworkElement last) { last.Margin = new Thickness(0, 16, 0, 0); column.Children.Add(last); }
-    private static T Margin<T>(T element, double left, double top, double right, double bottom) where T : FrameworkElement { element.Margin = new Thickness(left, top, right, bottom); return element; }
+    private static T Spaced<T>(T element, double left, double top, double right, double bottom) where T : FrameworkElement { element.Margin = new Thickness(left, top, right, bottom); return element; }
 }
